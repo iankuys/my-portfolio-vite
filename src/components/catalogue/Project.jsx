@@ -127,7 +127,22 @@ export default function Project({ project }) {
               </button>
               <figcaption>
                 <span className="mono">{String(i + 1).padStart(2, "0")}</span>
-                {f.caption}
+                <span>
+                  {f.caption}
+                  {i > 0 && f.video && (
+                    <>
+                      {" "}
+                      <a
+                        href={f.video}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Play figure ${i + 1} recording`}
+                      >
+                        Play recording
+                      </a>
+                    </>
+                  )}
+                </span>
               </figcaption>
             </figure>
           ))}

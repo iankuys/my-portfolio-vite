@@ -44,3 +44,20 @@ test("Home retains eight unique selections including the six featured projects",
   assert.ok(featuredSlugs.every((slug) => selected.includes(slug)));
   assert.ok(html.includes(`data-preview-slug="${featuredSlugs[0]}"`));
 });
+
+test("secondary recordings remain reachable alongside their still-image figures", () => {
+  const project = projects.find((p) => p.slug === "manual-segmentation");
+  const html = render("/work/manual-segmentation");
+  const secondary = project.figures
+    .map((figure, index) => ({ ...figure, index }))
+    .filter((figure) => figure.index > 0 && figure.video);
+  assert.ok(secondary.length > 0, "the project exercises a secondary recording");
+  const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  for (const figure of secondary) {
+    assert.ok(
+      links.includes(figure.video),
+      `secondary recording ${figure.index + 1} must stay reachable`,
+    );
+    assert.ok(html.includes(`aria-label="Enlarge figure ${figure.index + 1}"`));
+  }
+});

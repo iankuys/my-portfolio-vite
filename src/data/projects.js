@@ -282,7 +282,17 @@ export const projects = [
       "Classification & routing",
       "Unified inbox",
     ],
-    { tech: ["Python", "FastAPI", "Next.js", "TypeScript"] },
+    {
+      tech: ["Python", "FastAPI", "Next.js", "TypeScript"],
+      figures: [
+        {
+          src: "/projects/evidence/converge-messages.jpg",
+          alt: "Converge's unified message workspace with platform panels, a message list, and selected message details.",
+          caption:
+            "Original Next.js interface with synthetic messages, classifications, and platform states.",
+        },
+      ],
+    },
   ),
   p(
     "Thread-Scheduling",
@@ -425,7 +435,7 @@ export const projects = [
     "An interactive geometry tool for editing irregular regions and updating their area measurements.",
     ["Computer vision", "Scientific software"],
     ["Web"],
-    "Research-tool feature · pysegapp",
+    "Research-tool feature · PySeg / KLAB",
     [
       b(
         "The problem",
@@ -442,7 +452,7 @@ export const projects = [
       ),
       b(
         "Measurement scope",
-        "Area calculated from image coordinates belongs to the canvas coordinate system. Physical units require a separate calibration. The recording illustrates editing and recalculation; it is not a comparison against reference segmentations or a clinical measurement study.",
+        "Area calculated from image coordinates belongs to the canvas coordinate system. Physical units require a separate calibration. The MRI recording illustrates boundary editing, while the standalone prototype demonstrates area recalculation. These are implementation demonstrations, not a comparison against reference segmentations or a clinical measurement study.",
       ),
     ],
     [
@@ -455,16 +465,24 @@ export const projects = [
       tech: ["JavaScript", "Fabric.js", "Canvas", "Geometry"],
       figures: [
         {
+          src: "/projects/evidence/pyseg-manual-poster.webp",
+          alt: "An MRI slice in PySeg with editable ventricular contours and vertex handles.",
+          caption:
+            "Original PySeg documentation demo showing manual boundary editing on an MRI slice. My contribution was the editing and area-calculation feature.",
+          video: "/projects/evidence/pyseg-manual.mp4",
+        },
+        {
+          src: "/projects/evidence/pyseg-workspace.webp",
+          alt: "PySeg's lab workspace with pinned MRI slices, measurement panels, and a 3D segmentation.",
+          caption:
+            "KLAB's PySeg workspace, shown as context for the manual-editing feature: pinned MRI slices, measurement panels, and a 3D segmentation.",
+        },
+        {
           src: "/projects/evidence/manual-seg-poster.webp",
           alt: "Original editable polygon canvas with its area measurement.",
           caption:
-            "Original repository demonstration: editing the boundary updates the measured area.",
+            "Standalone geometry prototype: editing the boundary updates the area in canvas coordinates.",
           video: "/projects/evidence/manual-seg.mp4",
-        },
-        {
-          src: "/projects/diagrams/manual-segmentation.svg",
-          alt: "Image coordinates are edited as polygon geometry and used to update area.",
-          caption: "Implementation schematic of the edit-and-measure loop.",
         },
       ],
     },
@@ -486,7 +504,7 @@ export const projects = [
       ),
       b(
         "How it works",
-        "R Shiny reactive expressions represent demographic, clinical, and specimen-related filters. A combined-record selection feeds distribution plots and a download handler. The same selected cohort should drive both the charts and exported identifiers. This is a software contribution to a research workflow; the schematic contains no participant records or study findings.",
+        "R Shiny reactive expressions represent demographic, clinical, and specimen-related filters. A combined-record selection feeds distribution plots and a download handler. The same selected cohort should drive both the charts and exported identifiers. The captured interface runs on synthetic demonstration records.",
       ),
       b(
         "My part",
@@ -499,7 +517,23 @@ export const projects = [
       "Distributions",
       "Identifier export",
     ],
-    { tech: ["R", "Shiny", "REDCap", "ggplot2"] },
+    {
+      tech: ["R", "Shiny", "REDCap", "ggplot2"],
+      figures: [
+        {
+          src: "/projects/evidence/tissue-cohort-selection.jpg",
+          alt: "The original Tissue Repository Discovery interface with cohort filters and a case-year distribution for synthetic records.",
+          caption:
+            "Original R Shiny interface running on synthetic records, with a selected cohort and its case-year distribution.",
+        },
+        {
+          src: "/projects/evidence/tissue-distributions.jpg",
+          alt: "Common-cohort and overall-age distribution plots in the original Shiny interface.",
+          caption:
+            "Cohort and age distributions computed by the original Shiny server using local synthetic records.",
+        },
+      ],
+    },
   ),
   p(
     "c2c_survey_app",
