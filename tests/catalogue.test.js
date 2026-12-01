@@ -23,12 +23,35 @@ test("unknown filter values are discarded while recognized selections remain rem
   assert.deepEqual(s.fields, ["Agents"]);
   assert.deepEqual(s.media, ["Web"]);
 });
-test("catalogue accounts for all 22 accepted projects and excludes rejected work", () => {
-  assert.equal(projects.length, 22);
-  assert.equal(new Set(projects.map((p) => p.slug)).size, 22);
-  assert.equal(new Set(projects.map((p) => p.id)).size, 22);
+test("catalogue contains the curated CS/AI and research selection", () => {
+  const retained = [
+    "inflow", "linkedin-agent", "ml-experiments",
+    "converge", "thread-scheduling", "smart-curtains",
+    "manual-segmentation", "tissue-cohort-discovery", "poker", "space-hell",
+  ];
+  assert.deepEqual(projects.map((p) => p.slug), retained);
+  assert.equal(new Set(projects.map((p) => p.slug)).size, 10);
+  assert.equal(new Set(projects.map((p) => p.id)).size, 10);
   assert.ok(!/archiboost|mkr-app/i.test(JSON.stringify(projects)));
   assert.ok(projects.every((p) => sections.some((s) => s.id === p.section)));
+});
+test("omitted exercises resolve to not-found instead of a published case study", () => {
+  for (const slug of ["calendar", "budget-buddy", "live-sheets", "flask-chat",
+    "tcp-chat", "aspire-chat", "agent-messaging", "pdf-analysis", "building-management",
+    "video-study", "zigzag", "object-detection"]) {
+    assert.equal(parseRoute(`/work/${slug}`).page, "not-found", slug);
+  }
+});
+test("PySeg presents the KLAB platform with the approved MRI cover and ventricular evidence", () => {
+  const pyseg = projects.find((p) => p.slug === "manual-segmentation");
+  assert.equal(pyseg.title, "PySeg");
+  assert.equal(pyseg.figures[0].src, "/projects/evidence/pyseg-manual-poster.webp");
+  assert.equal(pyseg.figures[0].video, undefined, "the MRI cover is a still image");
+  assert.ok(pyseg.sources.some((s) => s.public && s.url === "https://github.com/KLAB-UCI"));
+  assert.ok(!pyseg.sources.some((s) => s.url.includes("iankuys/manual-seg")));
+  assert.ok(pyseg.figures.some((f) => /ventricles/.test(f.src)));
+  assert.ok(pyseg.figures.some((f) => f.video?.includes("platform-features")));
+  assert.ok(pyseg.tech.includes("Three.js") && pyseg.tech.includes("FastAPI"));
 });
 test("each page has substantive content, source provenance and captioned assets", () => {
   for (const p of projects) {

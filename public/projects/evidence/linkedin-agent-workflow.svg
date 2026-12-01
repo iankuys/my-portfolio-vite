@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="960" viewBox="0 0 1200 960" role="img" aria-labelledby="figure-title"><title id="figure-title">Prompt-directed agent workflow</title><desc>Graphviz figure based on the archived LinkedIn Recruitment Agent source. Static architecture, not a recorded execution trace.</desc><rect width="1200" height="960" fill="#fff"/><svg x="40" y="40" width="1120" height="880" viewBox="0.00 0.00 800.00 631.00" preserveAspectRatio="xMidYMid meet">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(5.76 625.12)">
+<title>PromptedWorkflow</title>
+<polygon fill="white" stroke="none" points="-5.76,5.76 -5.76,-625.12 794.23,-625.12 794.23,5.76 -5.76,5.76"/>
+<text xml:space="preserve" text-anchor="start" x="8" y="-590.71" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="27.00" fill="#252a29">Prompt&#45;directed workflow</text>
+<text xml:space="preserve" text-anchor="start" x="32.38" y="-573.21" font-family="Helvetica,sans-Serif" font-size="17.00" fill="#252a29">Declared phase order and recovery paths</text>
+<!-- strategy -->
+<g id="node1" class="node">
+<title>strategy</title>
+<path fill="#ffffff" stroke="#7f8b87" stroke-width="1.2" d="M221.81,-567.36C221.81,-567.36 32.62,-567.36 32.62,-567.36 26.62,-567.36 20.62,-561.36 20.62,-555.36 20.62,-555.36 20.62,-526.63 20.62,-526.63 20.62,-520.63 26.62,-514.63 32.62,-514.63 32.62,-514.63 221.81,-514.63 221.81,-514.63 227.81,-514.63 233.81,-520.63 233.81,-526.63 233.81,-526.63 233.81,-555.36 233.81,-555.36 233.81,-561.36 227.81,-567.36 221.81,-567.36"/>
+<text xml:space="preserve" text-anchor="start" x="78.47" y="-540" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="20.00" fill="#252a29">Strategy</text>
+<text xml:space="preserve" text-anchor="start" x="36.47" y="-525.7" font-family="monospace" font-size="14.00" fill="#252a29">create_search_strategy</text>
+</g>
+<!-- search -->
+<g id="node2" class="node">
+<title>search</title>
+<path fill="#ffffff" stroke="#7f8b87" stroke-width="1.2" d="M221.81,-479.64C221.81,-479.64 32.62,-479.64 32.62,-479.64 26.62,-479.64 20.62,-473.64 20.62,-467.64 20.62,-467.64 20.62,-438.92 20.62,-438.92 20.62,-432.92 26.62,-426.92 32.62,-426.92 32.62,-426.92 221.81,-426.92 221.81,-426.92 227.81,-426.92 233.81,-432.92 233.81,-438.92 233.81,-438.92 233.81,-467.64 233.81,-467.64 233.81,-473.64 227.81,-479.64 221.81,-479.64"/>
+<text xml:space="preserve" text-anchor="start" x="88.59" y="-452.28" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="20.00" fill="#252a29">Search</text>
+<text xml:space="preserve" text-anchor="start" x="36.47" y="-437.98" font-family="monospace" font-size="14.00" fill="#252a29">smart_candidate_search</text>
+</g>
+<!-- strategy&#45;&gt;search -->
+<g id="edge1" class="edge">
+<title>strategy&#45;&gt;search</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" d="M127.22,-514.28C127.22,-506.22 127.22,-497.21 127.22,-488.66"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="129.67,-488.79 127.22,-481.79 124.77,-488.79 129.67,-488.79"/>
+</g>
+<!-- state -->
+<g id="node6" class="node">
+<title>state</title>
+<path fill="#f3f4ef" stroke="#7f8b87" stroke-width="1.2" d="M573.09,-358.94C573.09,-368.17 527.88,-375.67 472.22,-375.67 416.55,-375.67 371.34,-368.17 371.34,-358.94 371.34,-358.94 371.34,-208.41 371.34,-208.41 371.34,-199.19 416.55,-191.69 472.22,-191.69 527.88,-191.69 573.09,-199.19 573.09,-208.41 573.09,-208.41 573.09,-358.94 573.09,-358.94"/>
+<path fill="none" stroke="#7f8b87" stroke-width="1.2" d="M573.09,-358.94C573.09,-349.71 527.88,-342.22 472.22,-342.22 416.55,-342.22 371.34,-349.71 371.34,-358.94"/>
+<text xml:space="preserve" text-anchor="start" x="389.34" y="-318.18" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="20.00" fill="#252a29">WorkflowState</text>
+<text xml:space="preserve" text-anchor="start" x="436.97" y="-301.03" font-family="Helvetica,sans-Serif" font-size="17.00" fill="#252a29">strategy</text>
+<text xml:space="preserve" text-anchor="start" x="412.97" y="-284.03" font-family="Helvetica,sans-Serif" font-size="17.00" fill="#252a29">search results</text>
+<text xml:space="preserve" text-anchor="start" x="397.97" y="-267.03" font-family="Helvetica,sans-Serif" font-size="17.00" fill="#252a29">extracted profiles</text>
+<text xml:space="preserve" text-anchor="start" x="423.47" y="-250.03" font-family="Helvetica,sans-Serif" font-size="17.00" fill="#252a29">evaluations</text>
+<text xml:space="preserve" text-anchor="start" x="406.59" y="-233.03" font-family="Helvetica,sans-Serif" font-size="17.00" fill="#252a29">message drafts</text>
+</g>
+<!-- strategy&#45;&gt;state -->
+<g id="edge7" class="edge">
+<title>strategy&#45;&gt;state</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" stroke-dasharray="1,5" d="M182.24,-514.05C216.93,-497.69 255.22,-479.64 255.22,-479.64 255.22,-479.64 373.22,-409.92 373.22,-409.92 373.22,-409.92 383.14,-397.36 396.7,-380.21"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="398.3,-382.13 400.72,-375.12 394.46,-379.09 398.3,-382.13"/>
+<text xml:space="preserve" text-anchor="middle" x="392.73" y="-448.6" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#52625b">store strategy</text>
+</g>
+<!-- extract -->
+<g id="node3" class="node">
+<title>extract</title>
+<path fill="#ffffff" stroke="#7f8b87" stroke-width="1.2" d="M238.31,-310.04C238.31,-310.04 16.12,-310.04 16.12,-310.04 10.12,-310.04 4.12,-304.04 4.12,-298.04 4.12,-298.04 4.12,-269.32 4.12,-269.32 4.12,-263.32 10.12,-257.32 16.12,-257.32 16.12,-257.32 238.31,-257.32 238.31,-257.32 244.31,-257.32 250.31,-263.32 250.31,-269.32 250.31,-269.32 250.31,-298.04 250.31,-298.04 250.31,-304.04 244.31,-310.04 238.31,-310.04"/>
+<text xml:space="preserve" text-anchor="start" x="40.97" y="-282.68" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="20.00" fill="#252a29">Extract profiles</text>
+<text xml:space="preserve" text-anchor="start" x="19.97" y="-268.38" font-family="monospace" font-size="14.00" fill="#252a29">extract_candidate_profiles</text>
+</g>
+<!-- search&#45;&gt;extract -->
+<g id="edge2" class="edge">
+<title>search&#45;&gt;extract</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" d="M127.22,-426.46C127.22,-397.67 127.22,-350.97 127.22,-319.1"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="129.67,-319.34 127.22,-312.34 124.77,-319.34 129.67,-319.34"/>
+</g>
+<!-- search&#45;&gt;state -->
+<g id="edge8" class="edge">
+<title>search&#45;&gt;state</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" stroke-dasharray="1,5" d="M180.37,-426.46C228.94,-402.86 302.29,-367.23 363.3,-337.59"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="364.2,-339.88 369.42,-334.61 362.06,-335.47 364.2,-339.88"/>
+<text xml:space="preserve" text-anchor="middle" x="306.03" y="-396.62" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#52625b">store candidates</text>
+</g>
+<!-- evaluate -->
+<g id="node4" class="node">
+<title>evaluate</title>
+<path fill="#eaf0ec" stroke="#536b5e" stroke-width="1.2" d="M242.43,-156.69C242.43,-156.69 12,-156.69 12,-156.69 6,-156.69 0,-150.69 0,-144.69 0,-144.69 0,-115.97 0,-115.97 0,-109.97 6,-103.97 12,-103.97 12,-103.97 242.43,-103.97 242.43,-103.97 248.43,-103.97 254.43,-109.97 254.43,-115.97 254.43,-115.97 254.43,-144.69 254.43,-144.69 254.43,-150.69 248.43,-156.69 242.43,-156.69"/>
+<text xml:space="preserve" text-anchor="start" x="78.47" y="-129.33" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="20.00" fill="#252a29">Evaluate</text>
+<text xml:space="preserve" text-anchor="start" x="15.84" y="-115.03" font-family="monospace" font-size="14.00" fill="#252a29">evaluate_candidates_quality</text>
+</g>
+<!-- extract&#45;&gt;evaluate -->
+<g id="edge3" class="edge">
+<title>extract&#45;&gt;evaluate</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" d="M127.22,-257C127.22,-231.89 127.22,-193.48 127.22,-165.73"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="129.67,-165.95 127.22,-158.95 124.77,-165.95 129.67,-165.95"/>
+</g>
+<!-- extract&#45;&gt;state -->
+<g id="edge9" class="edge">
+<title>extract&#45;&gt;state</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" stroke-dasharray="1,5" d="M259.14,-283.68C293.13,-283.68 329.34,-283.68 362.09,-283.68"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="259.61,-281.23 252.61,-283.68 259.61,-286.13 259.61,-281.23"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="361.96,-286.13 368.96,-283.68 361.96,-281.23 361.96,-286.13"/>
+<text xml:space="preserve" text-anchor="middle" x="310.82" y="-290.63" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#52625b">read / store</text>
+</g>
+<!-- evaluate&#45;&gt;search -->
+<g id="edge5" class="edge">
+<title>evaluate&#45;&gt;search</title>
+<path fill="none" stroke="#97765f" stroke-width="1.2" stroke-dasharray="5,2" d="M254.82,-147.82C393.09,-165.7 594.22,-191.69 594.22,-191.69 594.22,-191.69 594.22,-375.67 594.22,-375.67 594.22,-375.67 381.24,-410.6 242.94,-433.29"/>
+<polygon fill="#97765f" stroke="#97765f" stroke-width="1.2" points="242.66,-430.85 236.15,-434.41 243.45,-435.69 242.66,-430.85"/>
+<text xml:space="preserve" text-anchor="middle" x="691.34" y="-279" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#80634f">backup pool / expand scope</text>
+</g>
+<!-- evaluate&#45;&gt;evaluate -->
+<g id="edge6" class="edge">
+<title>evaluate&#45;&gt;evaluate</title>
+<path fill="none" stroke="#97765f" stroke-width="1.2" stroke-dasharray="5,2" d="M254.89,-138.19C279.77,-137.28 297.43,-134.66 297.43,-130.33 297.43,-126.53 283.79,-124.04 263.59,-122.88"/>
+<polygon fill="#97765f" stroke="#97765f" stroke-width="1.2" points="263.81,-120.44 256.71,-122.56 263.59,-125.33 263.81,-120.44"/>
+<text xml:space="preserve" text-anchor="middle" x="353.68" y="-125.65" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#80634f">adjust threshold</text>
+</g>
+<!-- outreach -->
+<g id="node5" class="node">
+<title>outreach</title>
+<path fill="#ffffff" stroke="#7f8b87" stroke-width="1.2" d="M242.43,-52.72C242.43,-52.72 12,-52.72 12,-52.72 6,-52.72 0,-46.72 0,-40.72 0,-40.72 0,-12 0,-12 0,-6 6,0 12,0 12,0 242.43,0 242.43,0 248.43,0 254.43,-6 254.43,-12 254.43,-12 254.43,-40.72 254.43,-40.72 254.43,-46.72 248.43,-52.72 242.43,-52.72"/>
+<text xml:space="preserve" text-anchor="start" x="44.34" y="-25.36" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="20.00" fill="#252a29">Draft outreach</text>
+<text xml:space="preserve" text-anchor="start" x="15.84" y="-11.06" font-family="monospace" font-size="14.00" fill="#252a29">generate_candidate_outreach</text>
+</g>
+<!-- evaluate&#45;&gt;outreach -->
+<g id="edge4" class="edge">
+<title>evaluate&#45;&gt;outreach</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" d="M127.22,-103.6C127.22,-90.92 127.22,-75.45 127.22,-61.77"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="129.67,-61.9 127.22,-54.9 124.77,-61.9 129.67,-61.9"/>
+<text xml:space="preserve" text-anchor="middle" x="184.59" y="-73.67" font-family="Helvetica,sans-Serif" font-size="14.00" fill="#52625b">sufficient results</text>
+</g>
+<!-- evaluate&#45;&gt;state -->
+<g id="edge10" class="edge">
+<title>evaluate&#45;&gt;state</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" stroke-dasharray="1,5" d="M197.42,-160.55C234.42,-175.96 272.22,-191.69 272.22,-191.69 272.22,-191.69 316.21,-211.7 362.93,-232.96"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="198.63,-158.4 191.23,-157.98 196.75,-162.93 198.63,-158.4"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="361.71,-235.1 369.1,-235.77 363.74,-230.64 361.71,-235.1"/>
+</g>
+<!-- outreach&#45;&gt;state -->
+<g id="edge11" class="edge">
+<title>outreach&#45;&gt;state</title>
+<path fill="none" stroke="#788680" stroke-width="1.2" stroke-dasharray="1,5" d="M229.8,-55.53C309.38,-77.38 406.22,-103.97 406.22,-103.97 406.22,-103.97 420.27,-142.02 435.4,-183"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="230.82,-53.27 223.42,-53.78 229.52,-57.99 230.82,-53.27"/>
+<polygon fill="#788680" stroke="#788680" stroke-width="1.2" points="433.09,-183.81 437.81,-189.53 437.69,-182.11 433.09,-183.81"/>
+</g>
+</g>
+</svg></svg>

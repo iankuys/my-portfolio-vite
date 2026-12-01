@@ -1,0 +1,26 @@
+digraph PromptedWorkflow {
+  graph [rankdir=TB, bgcolor="white", pad=0.08, nodesep=0.6, ranksep=0.46,
+    splines=polyline, fontname="Helvetica", fontsize=27, fontcolor="#252a29",
+    label=<<B>Prompt-directed workflow</B><BR/><FONT POINT-SIZE="17">Declared phase order and recovery paths</FONT>>, labelloc=t, labeljust=l];
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#7f8b87", penwidth=1.2,
+    fontname="Helvetica", fontsize=20, fontcolor="#252a29", margin="0.22,0.13"];
+  edge [fontname="Helvetica", fontsize=14, color="#788680", fontcolor="#52625b", arrowsize=0.7, penwidth=1.2];
+  strategy [label=<<B>Strategy</B><BR/><FONT FACE="monospace" POINT-SIZE="14">create_search_strategy</FONT>>];
+  search [label=<<B>Search</B><BR/><FONT FACE="monospace" POINT-SIZE="14">smart_candidate_search</FONT>>];
+  extract [label=<<B>Extract profiles</B><BR/><FONT FACE="monospace" POINT-SIZE="14">extract_candidate_profiles</FONT>>];
+  evaluate [label=<<B>Evaluate</B><BR/><FONT FACE="monospace" POINT-SIZE="14">evaluate_candidates_quality</FONT>>, fillcolor="#eaf0ec", color="#536b5e"];
+  outreach [label=<<B>Draft outreach</B><BR/><FONT FACE="monospace" POINT-SIZE="14">generate_candidate_outreach</FONT>>];
+  state [shape=cylinder, label=<<B>WorkflowState</B><BR/><FONT POINT-SIZE="17">strategy<BR/>search results<BR/>extracted profiles<BR/>evaluations<BR/>message drafts</FONT>>, fillcolor="#f3f4ef", margin="0.25,0.20"];
+  strategy -> search;
+  search -> extract;
+  extract -> evaluate;
+  evaluate -> outreach [label="sufficient results"];
+  evaluate -> search [label="backup pool / expand scope", style=dashed, color="#97765f", fontcolor="#80634f", constraint=false];
+  evaluate -> evaluate [label="adjust threshold", style=dashed, color="#97765f", fontcolor="#80634f"];
+  {rank=same; extract; state;}
+  strategy -> state [style=dotted, label="store strategy", constraint=false];
+  search -> state [style=dotted, label="store candidates", constraint=false];
+  extract -> state [style=dotted, dir=both, label="read / store", constraint=false];
+  evaluate -> state [style=dotted, dir=both, constraint=false];
+  outreach -> state [style=dotted, dir=both, constraint=false];
+}

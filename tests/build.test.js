@@ -1,7 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { projects } from "../src/data/projects.js";
+
+test("omitted exercises have no published static case-study documents", () => {
+  for (const slug of ["calendar", "budget-buddy", "live-sheets", "flask-chat",
+    "tcp-chat", "aspire-chat", "agent-messaging", "pdf-analysis", "building-management",
+    "video-study", "zigzag", "object-detection"]) {
+    assert.equal(existsSync(new URL(`../dist/work/${slug}/index.html`, import.meta.url)), false, slug);
+  }
+});
 test("static hosting has a dedicated 404 document rather than a homepage catch-all", async () => {
   const html = await readFile(
     new URL("../dist/404.html", import.meta.url),

@@ -20,13 +20,13 @@ const entries = (html) =>
 // unfiltered project must fail these user-visible SSR integration checks.
 test("every Cabinet result remains a navigable entry before client JavaScript", () => {
   const html = render("/work");
-  assert.equal(new Set(entries(html)).size, 22);
+  assert.equal(new Set(entries(html)).size, 10);
   for (const project of projects)
     assert.ok(html.includes(`href="/work/${project.slug}"`));
 });
 test("a filtered catalogue defaults its preview to a matching project", () => {
   const html = render("/work?section=SY&field=Concurrency");
-  assert.deepEqual(entries(html), ["thread-scheduling", "building-management"]);
+  assert.deepEqual(entries(html), ["thread-scheduling"]);
   assert.ok(html.includes('data-preview-slug="thread-scheduling"'));
   assert.ok(!html.includes('data-preview-slug="inflow"'));
 });
@@ -48,6 +48,8 @@ test("Home retains eight unique selections including the six featured projects",
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");
+  assert.ok(!html.includes("<video"), "PySeg presents still figures, with recordings available only by link");
+  assert.ok(html.includes('aria-label="Enlarge cover image"'));
   const secondary = project.figures
     .map((figure, index) => ({ ...figure, index }))
     .filter((figure) => figure.index > 0 && figure.video);

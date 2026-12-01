@@ -1,0 +1,26 @@
+digraph RecruitmentAgent {
+  graph [rankdir=TB, bgcolor="white", pad=0.08, nodesep=0.48, ranksep=0.68,
+    splines=spline, fontname="Helvetica", fontsize=29, fontcolor="#252a29",
+    label=<<B>ReAct browser agent</B>>, labelloc=t, labeljust=l];
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#7f8b87",
+    fontname="Helvetica", fontsize=21, fontcolor="#252a29", margin="0.20,0.15", penwidth=1.25];
+  edge [fontname="Helvetica", fontsize=15, color="#788680", fontcolor="#52625b", arrowsize=0.8, penwidth=1.3];
+
+  task [label=<<B>Task</B><BR/><FONT POINT-SIZE="17">query · job context</FONT>>];
+  agent [label=<<B>ReAct agent</B><BR/><FONT POINT-SIZE="17">AdalFlow Agent / Runner</FONT>>, fillcolor="#eaf0ec", color="#536b5e", penwidth=1.7];
+  tools [label=<<B>Tool execution</B><BR/><FONT POINT-SIZE="17">strategy · search · extract<BR/>evaluate · draft</FONT>>];
+  browser [label=<<B>CDP browser</B><BR/><FONT POINT-SIZE="17">Chrome / WebSocket</FONT>>];
+  state [shape=cylinder, label=<<B>WorkflowState</B><BR/><FONT POINT-SIZE="17">in-process data</FONT>>, fillcolor="#f3f4ef"];
+  results [label=<<B>Structured results</B><BR/><FONT POINT-SIZE="17">merge · JSON / reports</FONT>>];
+
+  {rank=same; agent; tools;}
+  {rank=same; state; browser;}
+  task -> agent [label="prompt"];
+  agent -> tools [label="action", color="#536b5e", fontcolor="#536b5e", penwidth=1.8];
+  tools -> agent [label="observation", constraint=false, color="#536b5e", fontcolor="#536b5e", penwidth=1.8];
+  tools -> browser [label="CDP commands"];
+  browser -> tools [label="DOM data", constraint=false];
+  tools -> state [label="read / write", dir=both];
+  state -> results [label="full records"];
+  state -> browser [style=invis];
+}

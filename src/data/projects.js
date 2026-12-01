@@ -4,7 +4,6 @@ export const sections = [
   { id: "RS", name: "Research software" },
   { id: "EX", name: "Applications & experiments" },
 ];
-const b = (title, ...body) => ({ title, body });
 const p = (
   repo,
   slug,
@@ -62,32 +61,46 @@ export const projects = [
     "AI-01",
     2025,
     "Inflow",
-    "An AI email application connecting classification, response generation, and background workflows to a real-time inbox.",
+    "An AI email workspace combining Gmail ingestion, structured classification, conversation-aware reply drafting, and background workflows with a real-time Next.js inbox.",
     ["Agents", "Software"],
     ["Web", "Data"],
     "AI application · founder & founding engineer",
     [
-      b(
-        "The problem",
-        "Email classification is only one part of an inbox workflow. An application also needs to fetch messages, retain context, organize results, and bring the user back into the loop. Inflow connects these pieces in a full-stack system.",
-      ),
-      b(
-        "How it works",
-        "A FastAPI backend connects email services, PostgreSQL records, and agents for classification and response generation. A Next.js interface presents the inbox and generated responses; WebSocket routes carry updates to connected clients.",
-        "Temporal workflows represent classification, reclassification, and feedback processing. A separate workflow executor orders steps by their dependencies and passes outputs to subsequent steps. This separates ingestion, model work, persistence, and presentation.",
-      ),
-      b(
-        "My part",
-        "As founder and founding engineer, I built the FastAPI/PostgreSQL backend and Next.js inbox, including WebSocket-driven updates and AI email workflows.",
-      ),
-      b(
-        "Engineering focus",
-        "Intermediate state matters: a message may have been fetched but not classified, a reply may be generated but not accepted, and a background operation may still be running. The repository makes those stages inspectable through separate services, records, and progress components.",
-      ),
-      b(
-        "Scope",
-        "Some generic workflow handlers are simplified scaffolds. An execution framework does not mean every possible automation is complete. This page records the implemented architecture; it makes no unverified accuracy, reliability, or scale claim.",
-      ),
+      {
+        "title": "Message ingestion and application state",
+        "body": [
+          "Inflow connects mailbox data, language-model operations, and a user-facing inbox in a full-stack application. As founder and founding engineer, I built the FastAPI/PostgreSQL backend and Next.js interface, including the classification, reply, and live-update pathways that connect them.",
+          "The Gmail service authenticates with stored per-user OAuth credentials and converts provider messages into application records. Parsing extracts headers, decodes message bodies, retains Gmail message and thread identifiers, and records sender, recipient, account, and read state. Keeping provider identity and conversation identity in the stored representation gives later classification and reply operations a common reference point."
+        ]
+      },
+      {
+        "title": "Structured classification and custom groups",
+        "body": [
+          "The classification agent represents an email with typed subject, body, sender, recipient, and header fields. Its output includes a category, summary, intent, urgency, sentiment, phishing flag, suggested reply, confidence value, and optional group identifier. Separate personal and enterprise result lists allow the same message to be organized under different vocabularies.",
+          "Classification groups combine built-in categories with user-defined groups. This makes classification part of the application’s organization model: model output must map back to group records and interface state, rather than remain free-form text. Confidence values are returned metadata; the archived application does not establish their calibration."
+        ]
+      },
+      {
+        "title": "Conversation-aware reply drafting",
+        "body": [
+          "The response path combines the current message, its classification, the requested tone, and user instructions with earlier conversation messages. Thread resolution prefers an available provider thread identifier or reply reference and otherwise derives a key from the subject and participants. The context manager keys conversations by user and thread, retains the last ten messages, and expires cached history after 24 hours.",
+          "That context is an in-process cache, distinct from PostgreSQL email records. The response agent can fall back to a basic generation path if contextual generation fails. The inbox presents generated text as a draft for review, preserving the distinction between receiving a message, classifying it, proposing a reply, and sending one."
+        ]
+      },
+      {
+        "title": "Background workflows and dependencies",
+        "body": [
+          "Temporal workflow definitions separate classification from request handling. The classification workflow starts activities in batches of five, applies timeouts and exponential-backoff policies with up to three activity attempts, saves successful classifications, and records failures individually. Bulk reclassification uses smaller batches when classification groups change; feedback workflows connect stored feedback to pattern and confidence updates.",
+          "A separate WorkflowExecutor orders declared steps by their dependencies and makes earlier outputs available to later steps. It records completed steps and the failing step when execution stops. Some generic scheduling and custom handlers remain simplified scaffolds, and the Temporal notification activity currently logs progress; these definitions describe the execution structure rather than a fully completed general automation platform."
+        ]
+      },
+      {
+        "title": "Real-time interface and implementation evidence",
+        "body": [
+          "An authenticated WebSocket route connects inbox sessions to background email synchronization. The Next.js client handles new-email notifications, sync statistics, errors, and connection state, with bounded reconnect attempts and activity messages. This lets the interface react to work that completes after the original HTTP request.",
+          "The portfolio figures show the original inbox, message details, and reply controls using synthetic demo messages and prepared classification/reply data. They make the application’s state and interaction design inspectable alongside the backend and orchestration code."
+        ]
+      }
     ],
     [
       "Gmail ingestion",
@@ -97,12 +110,32 @@ export const projects = [
     ],
     {
       tech: [
-        "Python",
-        "FastAPI",
-        "Next.js",
-        "PostgreSQL",
-        "Temporal",
-        "WebSockets",
+      "Python",
+      "FastAPI",
+      "Pydantic",
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL",
+      "Temporal",
+      "Gmail API",
+      "WebSockets"
+    ],
+      figures: [
+        {
+          "src": "/projects/evidence/inflow-inbox.webp",
+          "alt": "Inflow inbox with classification groups and a selected email.",
+          "caption": "Original Inflow interface with synthetic demo messages and classification data."
+        },
+        {
+          "src": "/projects/evidence/inflow-workspace.webp",
+          "alt": "Full-width Inflow inbox and message details.",
+          "caption": "Original Next.js workspace with local demonstration data; no real mailbox or model service connected."
+        },
+        {
+          "src": "/projects/evidence/inflow-reply.webp",
+          "alt": "Inflow Smart Reply controls in the original interface.",
+          "caption": "Original reply controls with a prepared sample response. This capture does not represent a live model generation."
+        }
       ],
     },
   ),
@@ -112,31 +145,62 @@ export const projects = [
     "AI-02",
     2025,
     "LinkedIn Recruitment Agent",
-    "A staged browser agent for search, extraction, evaluation, and structured results, with shared workflow state.",
+    "A ReAct-style browser agent combining model-selected tools, CDP automation, heuristic candidate scoring, and shared state across a five-stage sourcing workflow.",
     ["Agents", "Software"],
     ["Web", "Experiment"],
-    "Agent workflow · Python",
+    "ReAct agent architecture · Python / AdalFlow",
     [
-      b(
-        "The problem",
-        "Browser tasks become difficult to inspect when navigation, extraction, and reasoning are mixed into one long conversation. This project divides a sourcing task into explicit stages and retains the information produced along the way.",
-      ),
-      b(
-        "How it works",
-        "The workflow manager coordinates strategy creation, search, extraction, evaluation, and output assembly. Tools interact with a browser through the Chrome DevTools Protocol. Shared state holds larger intermediate records so later stages can retrieve them.",
-        "Result-merging logic, structured candidate models, progress reporting, and fallback paths handle the gap between an agent response and the output the application expects.",
-      ),
-      b(
-        "What to inspect",
-        "The important boundary is between a model-driven decision and a deterministic operation: a tool searches or extracts, the workflow retains its result, and a later stage assembles a record. The source exposes those transitions instead of reducing the application to one prompt.",
-      ),
-      b(
-        "Scope",
-        "This is an orchestration project, not a validated hiring decision system. Scores are outputs of configured heuristics and prompts. README accuracy, reliability, and throughput numbers have not been reproduced here and are not treated as evaluation results.",
-      ),
+      {
+        "title": "Model control and tool execution",
+        "body": [
+          "This project explores how a language-model controller can coordinate a recruitment workflow across browser interaction and structured Python tools. A request and job context guide five phases: create a search strategy, search for candidates, extract profiles, evaluate the extracted records, and draft outreach. The phase order and recovery instructions are expressed in the prompt; they guide the controller rather than enforcing a deterministic state machine.",
+          "An AdalFlow Agent exposes registered functions for authentication, navigation, strategy creation, search, extraction, evaluation, and outreach. Runner executes a bounded action–observation loop: the model selects a tool, the function performs a concrete operation, and the returned observation informs the next selection. Step history records those actions and observations, providing an inspectable connection between the controller’s choices and the operations that actually ran."
+        ]
+      },
+      {
+        "title": "Browser observations and candidate processing",
+        "body": [
+          "Browser tools communicate with Chrome through a WebSocket client for the Chrome DevTools Protocol. Navigation, DOM queries, and JavaScript evaluation turn live page structure into observations and candidate records. Search tools normalize profile URLs to reduce duplicates, maintain a scored candidate pool, and expose previously collected candidates for later extraction or recovery.",
+          "The evaluation tool applies explicit scoring helpers to extracted experience, education, skills, profile completeness, strategic alignment, and communication fields. Strategy-derived weights and bonuses combine these components into scores that can be compared with a configurable threshold. These are implementation-defined heuristics, separate from the model’s tool-selection process. Outreach generation uses an AdalFlow Generator with structured parsing and a fallback message path, producing drafts that can be exported for review."
+        ]
+      },
+      {
+        "title": "Separating control feedback from working data",
+        "body": [
+          "Full strategies, search results, extracted profiles, evaluations, and message drafts remain in a shared in-process WorkflowState. Phase tools generally return compact status, count, and sufficiency summaries to the controller. This avoids repeatedly passing the complete candidate dataset through tool responses while keeping the data available to subsequent Python operations.",
+          "State also records workflow metadata, phase history, and counts. LinkedInWorkflowManager reads these records and merges extraction and evaluation data into structured output. The state object coordinates phases within one running process; JSON and report export provide saved results separately from that working state."
+        ]
+      },
+      {
+        "title": "Recovery and result assembly",
+        "body": [
+          "When evaluation produces too few candidates above the threshold, the prompt recommends using the backup pool, expanding the search, or adjusting the threshold. The manager also contains direct-execution fallbacks and can attempt to recover records from tool-step history, the final response, or a targeted profile-extraction retry. Output reconstruction is handled separately from the agent loop so that a controller’s final text is only one possible source of results.",
+          "The source-based Graphviz figures trace these interfaces: model actions and tool observations, browser commands and DOM data, full records in shared state, and structured result assembly. Together they show the central architectural choice: let the model coordinate a bounded workflow while specialized Python components own data processing and export."
+        ]
+      }
     ],
-    ["Search strategy", "Browser tools", "Shared state", "Structured results"],
-    { tech: ["Python", "AdalFlow", "CDP", "WebSockets"] },
+    ["ReAct tool loop", "CDP browser environment", "WorkflowState", "Result assembly"],
+    { tech: [
+      "Python",
+      "AdalFlow",
+      "OpenAI API",
+      "CDP",
+      "WebSockets"
+    ],
+      yearNote: "Architecture reconstructed from the archived implementation. Figures describe control and data flow; they are not a live execution trace or a hiring-quality benchmark.",
+      figures: [
+        {
+          "src": "/projects/evidence/linkedin-agent-architecture.svg",
+          "alt": "Graphviz architecture showing the ReAct action–observation loop between AdalFlow Agent/Runner and function tools, with a CDP browser environment, in-process WorkflowState, and result assembly.",
+          "caption": "ReAct control and data flow, rendered with Graphviz from the archived Python architecture. Tool observations return to the controller; full records remain in WorkflowState."
+        },
+        {
+          "src": "/projects/evidence/linkedin-agent-workflow.svg",
+          "alt": "Source-based Graphviz workflow showing strategy, search, extraction, evaluation, and outreach tools, shared state, and prompted recovery paths.",
+          "caption": "Prompt-directed phase order and recovery branches, using the implementation’s function names. Static architecture view; no run-specific timings or outcomes are implied."
+        },
+      ],
+    },
   ),
   p(
     "nlp-and-ml-experiments",
@@ -144,19 +208,45 @@ export const projects = [
     "AI-03",
     2023,
     "NLP & ML Experiments",
-    "An implementation archive spanning BERT-based NLP, decision trees, and regression on structured data.",
+    "Python experiments in five-class BERT sentiment classification, word-frequency decision trees, and linear regression, with archived model and error-analysis outputs.",
     ["Machine learning", "Data analysis"],
     ["Experiment", "Data"],
     "Machine learning studies",
     [
-      b(
-        "The studies",
-        "The archive brings together text and tabular experiments: BERT-related model code, decision-tree classifiers and regressors, and linear regression examples. Datasets and generated plots accompany the Python implementation. PyTorch and Transformers support the NLP work; scikit-learn, pandas, and NumPy support the tabular studies.",
-      ),
-      b(
-        "Evaluation boundary",
-        "These are learning experiments rather than one benchmarked model. A meaningful comparison requires a specified task, preprocessing, a train/test split, a baseline, and a metric. The project is shown for its implementation scope; the available plots are not presented as evidence of novel research or a newly reproduced performance result.",
-      ),
+      {
+        "title": "Tasks and data",
+        "body": [
+          "This archive explores how different model families work with text and structured data. Its studies classify the sentiment of COVID-related tweets, predict email spam labels from supplied word counts, and fit relationships between individual numeric variables. The emphasis is on the complete path from a CSV dataset to a model, predictions, an evaluation calculation, and an inspectable output.",
+          "The checked datasets include 5,172 email records with 3,000 word columns, 205 car records, and 768 diabetes records. These are separate experiments with different targets and data representations; their results do not form a shared leaderboard."
+        ]
+      },
+      {
+        "title": "Transformer sentiment classification",
+        "body": [
+          "The NLP pipeline loads the supplied training and test CSVs, removes rows without sentiment labels, and maps five ordered categories from Extremely Negative to Extremely Positive onto integer targets. A bert-base-uncased tokenizer adds special tokens, truncates sequences to at most 100 tokens, pads batches of encoded text, and produces token IDs and attention masks.",
+          "PyTorch TensorDataset and DataLoader objects feed a pretrained BertForSequenceClassification model with five output labels. The training configuration uses batches of 32, AdamW with a learning rate of 2e-5, and three epochs. Each step clears gradients, computes the model loss, backpropagates, and updates model parameters. Evaluation switches to inference mode and selects the largest logit as the predicted class."
+        ]
+      },
+      {
+        "title": "Email classification and tree structure",
+        "body": [
+          "The email experiment separates the Prediction target from the encoded feature matrix and uses a 70/30 train/test split. A scikit-learn decision tree learns feature thresholds that partition emails into the two stored classes. A second loop fits trees with maximum depths from one through ten and prints test accuracy for each depth, exposing the relationship between model complexity and the chosen split.",
+          "Graphviz exports retain feature names, thresholds, Gini impurity, sample counts, and class counts at each node. The figures show the archived tree in full and through depth four, allowing a reader to inspect learned decisions rather than see only a final score."
+        ]
+      },
+      {
+        "title": "Regression and error measurement",
+        "body": [
+          "Three univariate linear-regression routines fit BMI against blood pressure, car length against price, and car width against price. Each reshapes one predictor and one target into numeric arrays and uses an 80/20 split with a fixed random seed. The scripts report the fitted coefficient, intercept, and training R², then calculate MAE, MSE, and RMSE on test predictions.",
+          "Matplotlib saves the original scatter plots and fitted lines. These outputs make the fitted association visible alongside the spread of observations; the car-length figure on this page is an original archived output."
+        ]
+      },
+      {
+        "title": "Training and evaluation boundaries",
+        "body": [
+          "The BERT loop calculates MSE over the integer sentiment-label IDs after each epoch on the supplied test file. The tree study reports test accuracy, while regression reports training R² and separate test errors. These different calculations answer different questions and should be read with their corresponding tasks and splits. The portfolio retains the original artifacts; no models were retrained for these figures."
+        ]
+      }
     ],
     [
       "Text & tabular data",
@@ -164,97 +254,34 @@ export const projects = [
       "BERT / trees / regression",
       "Plots & predictions",
     ],
-    { tech: ["Python", "PyTorch", "Transformers", "scikit-learn"] },
-  ),
-  p(
-    "obj_detection",
-    "object-detection",
-    "AI-04",
-    2022,
-    "Object Detection",
-    "Camera-based vision experiments connecting pretrained models to detection overlays.",
-    ["Computer vision", "Machine learning"],
-    ["Experiment"],
-    "Pretrained-model integration",
-    [
-      b(
-        "The implementation",
-        "The repository contains camera detection experiments using OpenCV, PyTorch, and a pretrained YOLOv5 model, alongside an Objectron example. Frames pass through model inference and become a visual overlay. The YOLO integration separates frame scoring from the rendering of labels and bounding boxes.",
-      ),
-      b(
-        "Scope",
-        "The accompanying recording illustrates the Objectron experiment, not a training run. The models are pretrained: this is application integration and visualization rather than original detector training. One recorded scene does not establish accuracy across different cameras, lighting conditions, or object categories.",
-      ),
+    { tech: [
+      "Python",
+      "PyTorch",
+      "Hugging Face Transformers",
+      "scikit-learn",
+      "pandas",
+      "NumPy",
+      "Matplotlib",
+      "Graphviz"
     ],
-    [
-      "Camera frame",
-      "Pretrained model",
-      "Coordinates & labels",
-      "Visual overlay",
-    ],
-    {
-      tech: ["Python", "OpenCV", "PyTorch", "YOLOv5"],
       figures: [
         {
-          src: "/projects/evidence/objectron-detection-poster.webp",
-          alt: "Objectron demo with a wireframe detection overlay on a camera image.",
-          caption:
-            "Frame from the repository’s original Objectron demo. Pretrained-model integration.",
-          video: "/projects/evidence/objectron-detection.mp4",
+          "src": "/projects/evidence/ml-classifier-tree.svg",
+          "alt": "Top four depths of the original archived email-classification decision tree, retaining its feature splits and class counts.",
+          "caption": "Archived email-classification tree, displayed through depth 4 for readability. Original stored splits and counts; no new training or evaluation run."
         },
+        {
+          "src": "/projects/evidence/ml-decision-tree.webp",
+          "alt": "The complete archived email-classification decision tree.",
+          "caption": "Full tree rendered from the original archived decision_tree.pdf. This is implementation evidence from a learning experiment."
+        },
+        {
+          "src": "/projects/evidence/ml-regression.png",
+          "alt": "Original car-length versus price scatter plot with its fitted regression line.",
+          "caption": "Original regression output archived with the project. It has not been rerun or presented as a new research result."
+        }
       ],
     },
-  ),
-  p(
-    "pdf-analyze-ai",
-    "pdf-analysis",
-    "AI-05",
-    2025,
-    "Ask a PDF",
-    "A document-question-answering prototype connecting PDF text extraction to an LLM and a chat interface.",
-    ["Agents", "Software"],
-    ["Web", "Experiment"],
-    "Document AI · prototype",
-    [
-      b(
-        "The workflow",
-        "The application accepts a PDF, extracts its text with pdfplumber, and stores a record under a file identifier. Questions from the React client refer to that identifier. FastAPI upload and question endpoints connect file selection, extracted content, model requests, and the chat interface.",
-      ),
-      b(
-        "Scope",
-        "The inspected backend passes extracted document text as context. Embedding-based retrieval is not presented as an implemented feature merely because the README proposes it. This compact prototype explores the document-to-model interface; long-document selection, citation verification, and a question-answering evaluation would be separate extensions.",
-      ),
-    ],
-    ["PDF upload", "Text extraction", "Document context", "Question & answer"],
-    { tech: ["Python", "FastAPI", "pdfplumber", "React"] },
-  ),
-  p(
-    "P2PAgent",
-    "agent-messaging",
-    "AI-06",
-    2025,
-    "Agent Messaging Prototype",
-    "A WebSocket coordination prototype with room-scoped connections, client identity, and a React interface.",
-    ["Agents", "Networking"],
-    ["Web", "Experiment"],
-    "Coordination prototype",
-    [
-      b(
-        "The mechanism",
-        "The project explores connected clients joining a messaging space and exchanging updates. Its framing is agent coordination, while the implemented transport is a central FastAPI WebSocket server. A connection manager tracks sockets by room and client identifier, handles broadcasts, and removes disconnected clients.",
-      ),
-      b(
-        "Scope",
-        "The server contains JWT-related authentication and room-code generation; React components provide lobby and chat interfaces. Room membership and token handling are not equivalent to decentralized trust, and a server-mediated broadcast is not a peer-to-peer network protocol. This case study distinguishes the implementation from the broader mesh idea.",
-      ),
-    ],
-    [
-      "Connected clients",
-      "Identity & room",
-      "WebSocket manager",
-      "Room broadcast",
-    ],
-    { tech: ["Python", "FastAPI", "WebSockets", "React"] },
   ),
   p(
     "Converge",
@@ -262,19 +289,46 @@ export const projects = [
     "AI-07",
     2025,
     "Converge",
-    "A unified messaging prototype exploring platform adapters, a common message model, and AI-assisted workflows.",
+    "A unified messaging prototype with typed platform adapters, normalized message records, configurable AI classification, reply drafting, and a real-time inbox.",
     ["Agents", "Software"],
     ["Web", "Experiment"],
     "Messaging application · prototype",
     [
-      b(
-        "The architecture",
-        "Messages from different platforms have different identifiers, participants, thread structures, and capabilities. Converge explores a common inbox over those differences. Its backend defines an adapter contract for authentication, fetching and sending messages, reading state, conversations, and connection checks.",
-      ),
-      b(
-        "Scope",
-        "Platform implementations sit behind the shared contract, and a mock adapter generates development messages without a live connection. The repository mixes implementations, mocks, and planned integrations. This page does not claim that every named platform is connected or production-ready: capabilities and failure modes still belong to each underlying platform.",
-      ),
+      {
+        "title": "A common representation for different platforms",
+        "body": [
+          "Converge explores how one inbox can represent messages whose original platforms have different identifiers, participants, threads, and capabilities. A typed UnifiedMessage separates shared content from platform-specific metadata. Common fields describe text and HTML, attachments, sender and recipients, timestamps, processing status, priority, sentiment, tags, and reply relationships.",
+          "PlatformMetadata retains the external message identifier together with optional thread, channel, and workspace identifiers and the original raw data. Normalization therefore gives the application a shared vocabulary without discarding the information needed to relate a record to its source platform."
+        ]
+      },
+      {
+        "title": "Adapter contracts and integration boundaries",
+        "body": [
+          "BasePlatformAdapter defines asynchronous operations for authentication, fetching and sending messages, read state, conversation discovery, and user lookup, plus platform-specific reply formatting. Fetching returns normalized records, while sending accepts a common request and returns an external message identifier. A processor selects an adapter from a platform connection rather than embedding each provider’s behavior in the inbox.",
+          "The repository contains both development adapters and API-oriented integration code. MockAdapter supplies messages and simulated send operations; the selected Slack and WhatsApp development adapters extend that mock behavior. These implementations let the interface and processing pipeline be exercised independently of live provider credentials, while preserving the contract an actual integration must satisfy."
+        ]
+      },
+      {
+        "title": "Classification and reply preparation",
+        "body": [
+          "A universal classification request carries message content, subject, sender context, platform metadata, available labels, and confidence/label-count preferences. Platform-specific label profiles change the available vocabulary for work chat, business messages, or email. Classification returns intent, labels and scores, priority, sentiment, and handling flags in a common result shape.",
+          "The processing service skips records that are no longer in the received state, classifies new records, and publishes a classified-message update. Rule checks decide whether to request a draft—for example, a high-priority business message or a Slack direct message—and exclude messages flagged as spam or phishing. The response passes through the adapter’s formatting function before becoming a suggested reply."
+        ]
+      },
+      {
+        "title": "Background processing and live presentation",
+        "body": [
+          "Background asyncio tasks poll adapters for new messages and inspect connection health. The WebSocket manager tracks connections, serializes message updates, and removes disconnected sockets. Its update payload exposes the normalized message identity, content preview, classification, priority, and processing state so the interface can respond to pipeline events.",
+          "The Next.js/TypeScript workspace combines platform panels, message filtering, a shared list, and selected-message details. Keeping the interface centered on the normalized record makes the same interaction pattern usable across different message sources. The captured screen runs this original interface with synthetic messages, classifications, and connection states."
+        ]
+      },
+      {
+        "title": "Prototype scope and engineering focus",
+        "body": [
+          "The substantive implementation is the boundary between platform adapters, typed message data, classification, draft preparation, and a unified interface. The processor still marks pathway routing and database persistence as unfinished integration steps; the repository also contains separate pathway schemas and execution scaffolding. Its current message-update method broadcasts across connected sessions, so connection grouping alone should not be interpreted as completed multi-user isolation.",
+          "Converge makes those integration boundaries visible: a common data model is useful only when provider-specific behavior, processing state, and user-facing actions remain connected. The prototype provides a concrete setting for inspecting that relationship and the work needed to turn an adapter abstraction into complete integrations."
+        ]
+      }
     ],
     [
       "Platform adapters",
@@ -283,7 +337,15 @@ export const projects = [
       "Unified inbox",
     ],
     {
-      tech: ["Python", "FastAPI", "Next.js", "TypeScript"],
+      tech: [
+      "Python",
+      "FastAPI",
+      "Pydantic",
+      "asyncio",
+      "Next.js",
+      "TypeScript",
+      "WebSockets"
+    ],
       figures: [
         {
           src: "/projects/evidence/converge-messages.jpg",
@@ -300,28 +362,39 @@ export const projects = [
     "SY-01",
     2023,
     "Thread Scheduling",
-    "A C++ study implementing FIFO, earliest-deadline-first, and rate-monotonic policies with pthreads.",
+    "A C++ user-space scheduling study of periodic POSIX threads, FIFO/EDF/RM policy logic, and cooperative preemption, with timestamped execution traces.",
     ["Concurrency", "Software"],
     ["Experiment"],
     "Systems study · POSIX threads",
     [
-      b(
-        "The question",
-        "How does a scheduling policy change the execution order of periodic tasks? This simulator makes the decision explicit, coordinating worker threads instead of leaving all behavior to the operating system.",
-      ),
-      b(
-        "How it works",
-        "Four workers coordinate with mutexes and condition variables. The scheduler releases work, waits for completion or preemption, and chooses the next task. FIFO follows arrival order, EDF selects the earliest deadline, and RM prioritizes shorter periods.",
-        "Timestamped output exposes readiness, execution, preemption, and completion. These events make the relationship between a scheduling decision and thread coordination visible.",
-      ),
-      b(
-        "Reproduction",
-        "The unchanged source was compiled with its Makefile and exercised locally. FIFO completed with one observed deadline miss. EDF and RM aborted on a vector-bounds assertion. The trace below records the first six seconds of the FIFO run; it is not a successful three-policy comparison.",
-      ),
-      b(
-        "Limitations",
-        "This is an archived scheduling exercise, not an operating-system scheduler. The checked runs expose an implementation boundary and prevent a reliable claim that all policies meet their deadlines. Host timing and console output also influence a real-thread simulation. A deterministic event simulator would answer a different question.",
-      ),
+      {
+        "title": "Periodic work and scheduling decisions",
+        "body": [
+          "Thread Scheduling explores how a scheduling decision becomes an actual change in which worker can run. Four POSIX threads represent periodic tasks, each with an identifier, simulated execution time, period, and absolute deadline in a task-control block. Their execution-time/period pairs are 200/1,000, 500/2,000, 1,000/4,000, and 1,000/6,000 milliseconds.",
+          "A command-line argument selects the policy, while a shared ready queue holds task identifiers. The scheduler controls permission to perform simulated work inside the application; the host operating system still schedules the underlying pthreads. Keeping those two levels visible makes this a concrete concurrency exercise."
+        ]
+      },
+      {
+        "title": "Worker lifecycle and synchronization",
+        "body": [
+          "On startup, each worker acquires a mutex, enters the ready queue, signals an initialization condition, and waits on its own resume condition. The main thread waits for each initialization signal before starting the scheduling loop. A shared running-thread identifier represents whether the simulated processor is idle.",
+          "After a worker finishes an iteration, it releases that processor slot and signals a completion condition protected by a separate mutex. It advances its deadline and sleeps until the next period boundary before rejoining the queue. Completion more than 50 milliseconds beyond its deadline terminates that worker and records a miss. The main loop performs up to 240 scheduling decisions, using a timed condition wait that can wake early when work completes."
+        ]
+      },
+      {
+        "title": "Policy selection and cooperative preemption",
+        "body": [
+          "FIFO checks that the queue is nonempty and the simulated processor is idle, then resumes the worker at the front and removes its queue entry. The EDF helper scans ready tasks for the smallest absolute deadline. The RM helper attempts period-based selection, representing the fixed-priority alternative to EDF’s changing deadlines.",
+          "The worker harness also supports cooperative preemption. Work consists of 100-millisecond sleep chunks; between chunks, a worker can observe a preemption request, clear the running slot, requeue itself, and acknowledge the handoff through another condition variable. Resuming continues the interrupted iteration with its remaining chunks. This mechanism exposes the relationship between policy choice, shared state, and signaling."
+        ]
+      },
+      {
+        "title": "Recorded behavior and implementation limits",
+        "body": [
+          "An archived local reproduction compiled the unchanged source with its Makefile. FIFO finished with one recorded deadline miss: thread 0 completed iteration 2 at 2,903 milliseconds against a 2,000-millisecond deadline. The accompanying timeline uses the observed start and completion timestamps from the first six seconds.",
+          "EDF logged one preemption before aborting, and RM also aborted on a vector-bounds assertion. Both priority helpers read the ready queue before checking whether it is empty; the RM comparison also mixes period and deadline values. These incomplete runs do not establish a successful comparison of the three algorithms. The source and trace document an inspectable systems exercise, including its remaining defects; sleep-based work and host timing limit any performance interpretation."
+        ]
+      }
     ],
     [
       "Periodic tasks",
@@ -330,7 +403,13 @@ export const projects = [
       "Execution trace",
     ],
     {
-      tech: ["C++", "pthreads", "POSIX", "Make"],
+      tech: [
+      "C++",
+      "POSIX threads",
+      "Mutexes",
+      "Condition variables",
+      "Make"
+    ],
       figures: [
         {
           src: "/projects/evidence/scheduler-fifo-trace.svg",
@@ -348,66 +427,68 @@ export const projects = [
     },
   ),
   p(
-    "building-management-system",
-    "building-management",
-    "SY-02",
-    2023,
-    "Building Management System",
-    "Raspberry Pi sensing and control combining HVAC state, door logic, weather data, and a small display.",
-    ["Concurrency", "Embedded systems"],
-    ["Hardware"],
-    "Embedded systems · Raspberry Pi",
-    [
-      b(
-        "The system",
-        "The Python application connects environmental sensing and physical controls. It tracks temperature, humidity, motion, door state, heating/cooling state, and energy-related values. GPIO links sensors, buttons, and LEDs, while supporting modules handle a DHT sensor, an I2C LCD, and CIMIS weather data.",
-      ),
-      b(
-        "Engineering considerations",
-        "Threading allows monitoring and display work to progress concurrently. The important boundary is shared state: a reading becomes a control decision and a visible update while other inputs continue to arrive. The source demonstrates that integration; calibrated physical measurements and a hardware test would be needed to assess control performance.",
-      ),
-    ],
-    [
-      "Sensors & buttons",
-      "Shared control state",
-      "HVAC & door logic",
-      "LCD & outputs",
-    ],
-    { tech: ["Python", "Raspberry Pi", "GPIO", "I2C", "Threads"] },
-  ),
-  p(
     "cv_automated_curtains",
     "smart-curtains",
     "SY-03",
     2022,
     "Computer Vision Smart Curtains",
-    "Gesture recognition, remote commands, and scheduled actions connected to motorized curtains.",
+    "A Raspberry Pi curtain-control prototype combining MediaPipe hand landmarks, Flask web controls, GPIO motor actuation, and daily CronTab schedules.",
     ["Computer vision", "Embedded systems"],
     ["Hardware", "Web"],
     "UC Irvine project · 2022",
     [
-      b(
-        "The project",
-        "Two interfaces connect to one physical device: a web application for direct and scheduled control, and a camera-based gesture input. The system spans perception, server logic, and hardware on a Raspberry Pi.",
-      ),
-      b(
-        "How it works",
-        "The Flask application maps detected finger positions to curtain actions. Manual controls request opening, closing, or stopping, while CronTab handles scheduled actions. Camera, schedule, and web controls converge on a small shared action interface.",
-        "That interface keeps the physical command vocabulary consistent across inputs. The recordings show the original project’s interface and behavior rather than a reconstructed mockup.",
-      ),
-      b(
-        "Scope",
-        "The demo is not a gesture-recognition benchmark across different people or environments. Camera uncertainty, competing commands, and stopping behavior are important boundaries whenever software controls a moving object.",
-      ),
+      {
+        "title": "From camera input to a physical action",
+        "body": [
+          "Computer Vision Smart Curtains connects a camera, a browser interface, and scheduled commands to a motorized curtain on a Raspberry Pi. Developed collaboratively at UC Irvine in 2022, the project brings perception, web requests, operating-system scheduling, and GPIO control into one embedded application.",
+          "The camera supplies gesture input, the web page provides immediate open and close commands, and time forms configure recurring actions. Each input has a concrete implementation path to the motor, making the project an integration exercise across software and physical hardware."
+        ]
+      },
+      {
+        "title": "Landmarks and explicit gesture rules",
+        "body": [
+          "OpenCV captures camera frames and converts them from BGR to RGB for MediaPipe Hands. A finger-position helper runs one-hand landmark detection, converts normalized landmark coordinates into image pixels, and returns landmark identifiers with their x and y positions.",
+          "Gesture decisions use coordinate comparisons over fingertip landmarks 4, 8, 12, 16, and 20. The thumb is counted as extended when its tip lies beyond the adjacent landmark horizontally; each other finger is counted when its tip is above the joint two landmarks earlier. Five extended fingers set the local gesture state to Play and request opening. A subsequent zero-finger detection changes that state to Pause and requests closing. MediaPipe supplies hand estimation; the application adds these gesture-to-action rules."
+        ]
+      },
+      {
+        "title": "Camera and web execution",
+        "body": [
+          "The camera loop starts in a Python background thread before Flask begins serving requests. This lets continuous capture coexist with the browser controls. The page uses jQuery POST requests to the open and close endpoints, which call methods on the same curtain object used by the gesture loop.",
+          "Movement calls execute synchronously within their calling thread, so the camera loop waits during a gesture-triggered movement. Manual controls expose opening and closing through the same curtain object. These direct calls make the input-to-actuation path straightforward; coordination between concurrent motor requests remains an integration boundary."
+        ]
+      },
+      {
+        "title": "Motor control and daily scheduling",
+        "body": [
+          "The curtain class sets motor-direction outputs on BCM pins 23 and 24 and drives an enable pin with pulse-width modulation. Its open and close routines apply opposite output states and repeatedly sample two limit-switch inputs. The switch conditions govern how long each movement loop continues.",
+          "For scheduled control, Flask splits the submitted time into hour and minute values. Python CronTab adds a daily entry for the Pi user that launches a separate opening or closing script. Scheduling therefore runs through independent processes rather than the live Flask object. The archived scripts use different motor-direction polarity settings from the main application, which is relevant when reproducing the hardware setup."
+        ]
+      },
+      {
+        "title": "My contribution and original evidence",
+        "body": [
+          "I integrated the motor-control routines with the Flask application, implemented the CronTab path and its standalone action scripts, and moved camera capture into a background thread. These contributions are visible in the project’s May 2022 commit history; the hardware and interface were collaborative work.",
+          "The portfolio recording preserves the original interface and device demonstration, showing the connection between the web controls, camera-based interaction, and physical prototype. The project’s technical substance is the integration of landmark-based perception, concurrent application tasks, operating-system schedules, and GPIO actuation."
+        ]
+      }
     ],
     [
-      "Gesture / web / schedule",
-      "Flask control",
-      "Curtain commands",
-      "Pi hardware",
+      "Camera & web input",
+      "Direct motor methods",
+      "Daily cron scripts",
+      "GPIO hardware"
     ],
     {
-      tech: ["Python", "Flask", "Raspberry Pi", "OpenCV"],
+      tech: [
+      "Python",
+      "Flask",
+      "OpenCV",
+      "MediaPipe Hands",
+      "Raspberry Pi",
+      "RPi.GPIO",
+      "Python CronTab"
+    ],
       yearNote:
         "UC Irvine project, March–June 2022, as documented in the original portfolio.",
       figures: [
@@ -420,71 +501,126 @@ export const projects = [
         },
         {
           src: "/projects/diagrams/smart-curtains.svg",
-          alt: "Three input modes converge on a shared curtain control interface.",
-          caption: "Control schematic showing the shared action vocabulary.",
+          alt: "Conceptual schematic of camera, web, and scheduled curtain-control inputs.",
+          caption: "Conceptual control schematic. Camera and web inputs use direct motor methods; scheduled actions run as separate cron scripts.",
         },
       ],
     },
   ),
   p(
-    "manual-seg",
+    "KLAB-UCI/pyseg",
     "manual-segmentation",
     "RS-01",
     2022,
-    "Manual Segmentation",
-    "An interactive geometry tool for editing irregular regions and updating their area measurements.",
-    ["Computer vision", "Scientific software"],
-    ["Web"],
-    "Research-tool feature · PySeg / KLAB",
+    "PySeg",
+    "A deep-learning platform for cardiac MRI segmentation, contour refinement, ventricular measurements, and 3D visualization.",
     [
-      b(
-        "The problem",
-        "An image-based measurement tool needs a way to represent an irregular boundary and let a person correct it. This feature connects the drawn boundary to a numerical measurement, updating both as the geometry changes.",
-      ),
-      b(
-        "How it works",
-        "Fabric.js supplies the interactive canvas. The implementation builds points and connecting lines, responds to mouse and object-movement events, and recalculates polygon area from edited coordinates.",
-        "The repository identifies this as a feature originally developed for pysegapp. The technical subject is the connection between manual correction, canvas geometry, and a live area result.",
-      ),
-      b(
-        "My part",
-        "I developed the manual boundary-editing and dynamic area-calculation feature for pysegapp, connecting canvas interactions to polygon geometry.",
-      ),
-      b(
-        "Measurement scope",
-        "Area calculated from image coordinates belongs to the canvas coordinate system. Physical units require a separate calibration. The MRI recording illustrates boundary editing, while the standalone prototype demonstrates area recalculation. These are implementation demonstrations, not a comparison against reference segmentations or a clinical measurement study.",
-      ),
+      "Computer vision",
+      "Scientific software"
     ],
     [
-      "Image coordinates",
-      "Editable boundary",
-      "Polygon geometry",
-      "Area update",
+      "Web",
+      "Data"
+    ],
+    "KLAB · deep learning for cardiac imaging",
+    [
+      {
+        "title": "Cardiac imaging workflow",
+        "body": [
+          "Cardiac MRI datasets contain image slices at multiple phases of the heartbeat. Analyzing ventricular function requires relating boundaries within a slice to anatomy across neighboring slices and changes across phases. Developed at KLAB, PySeg connects automatic left- and right-ventricular segmentation with visual inspection, manual correction, and measurements in one browser workspace.",
+          "The application preserves a dataset’s phase and slice organization as DICOM images move through upload, segmentation, and review. Researchers can select a phase, compare slices, pin images for inspection, and view ventricular contours over the original MRI. Predictions become working research data that can be checked and refined before interpreting the resulting measurements."
+        ]
+      },
+      {
+        "title": "Model inference and asynchronous processing",
+        "body": [
+          "The TensorFlow/Keras backend reconstructs fully convolutional networks and loads trained weights for ventricular contours. Its model path accepts 128 × 128 grayscale images, applies mean–variance normalization, and combines convolutional features at several resolutions with transposed-convolution upsampling and intermediate score-map fusion. A sigmoid output produces a per-pixel mask; inference processes slices in batches rather than making an independent model call for every image.",
+          "FastAPI exposes the application API, while Celery workers handle the longer segmentation work. Task records connect background jobs to pending, started, successful, and failed states in the interface. The frontend polls task progress and stops polling when a terminal state arrives, so the user can follow computation without keeping the model execution inside an interactive page request."
+        ]
+      },
+      {
+        "title": "Contours, measurements, and 3D geometry",
+        "body": [
+          "The Vue/TypeScript interface uses Fabric.js to draw ventricular boundaries as connected line segments with draggable vertices. Users can move points, insert or remove vertices, and pan or zoom the image. Canvas coordinates are transformed back into mask coordinates before updates enter Pinia state and are sent to the backend, keeping the displayed editing scale separate from the stored contour.",
+          "The analysis utilities compute polygon area with the shoelace formula and convert pixel area using DICOM pixel spacing. Ventricular volume is estimated between adjacent slices using their areas and physical separation, then plotted across cardiac phases. The team’s Three.js viewer places contour vertices at their slice locations and constructs separate convex ventricular geometries with ConvexGeometry; OrbitControls supports rotating the view. This is an interactive geometric view of the segmentation, whose convex construction is a useful boundary when interpreting anatomical shape."
+        ]
+      },
+      {
+        "title": "My contribution and research context",
+        "body": [
+          "Within the KLAB team, I developed MRI canvas overlays, mask-outline and manual contour-editing tools, and task-queue and progress interfaces. I also worked on Pinia state and backend task-response handling, connecting asynchronous segmentation jobs to the review workspace. My contribution centered on the research interface and application infrastructure within the lab’s broader model and visualization platform.",
+          "The result is a workflow in which model output, editable geometry, application state, and quantitative views remain connected. The figures preserve the team’s original application documentation and show how these parts come together during image review."
+        ]
+      }
+    ],
+    [
+      "DICOM upload",
+      "Neural-network segmentation",
+      "Contour refinement",
+      "Ventricular analysis & 3D"
     ],
     {
-      tech: ["JavaScript", "Fabric.js", "Canvas", "Geometry"],
-      figures: [
+      "tech": [
+      "Python",
+      "TensorFlow",
+      "Keras",
+      "Vue",
+      "TypeScript",
+      "Pinia",
+      "Fabric.js",
+      "Three.js",
+      "FastAPI",
+      "Celery",
+      "PostgreSQL",
+      "RabbitMQ",
+      "AWS"
+    ],
+      "sources": [
         {
-          src: "/projects/evidence/pyseg-manual-poster.webp",
-          alt: "An MRI slice in PySeg with editable ventricular contours and vertex handles.",
-          caption:
-            "Original PySeg documentation demo showing manual boundary editing on an MRI slice. My contribution was the editing and area-calculation feature.",
-          video: "/projects/evidence/pyseg-manual.mp4",
+          "label": "KLAB-UCI organization",
+          "url": "https://github.com/KLAB-UCI",
+          "public": true
         },
         {
-          src: "/projects/evidence/pyseg-workspace.webp",
-          alt: "PySeg's lab workspace with pinned MRI slices, measurement panels, and a 3D segmentation.",
-          caption:
-            "KLAB's PySeg workspace, shown as context for the manual-editing feature: pinned MRI slices, measurement panels, and a 3D segmentation.",
+          "label": "PySeg frontend",
+          "url": "https://github.com/KLAB-UCI/pyseg-frontend",
+          "public": false
         },
         {
-          src: "/projects/evidence/manual-seg-poster.webp",
-          alt: "Original editable polygon canvas with its area measurement.",
-          caption:
-            "Standalone geometry prototype: editing the boundary updates the area in canvas coordinates.",
-          video: "/projects/evidence/manual-seg.mp4",
-        },
+          "label": "PySeg backend",
+          "url": "https://github.com/KLAB-UCI/pyseg",
+          "public": false
+        }
       ],
+      "yearNote": "KLAB collaborative research platform. The figures are the team’s original application documentation; platform repositories are currently private.",
+      "figures": [
+        {
+          "src": "/projects/evidence/pyseg-manual-poster.webp",
+          "alt": "A cardiac MRI slice in PySeg with editable ventricular contours and vertex handles.",
+          "caption": "Cardiac MRI segmentation with editable ventricular contours in PySeg."
+        },
+        {
+          "src": "/projects/evidence/pyseg-ventricles.webp",
+          "alt": "Red and green 3D ventricular geometry in the original PySeg viewer.",
+          "caption": "Left- and right-ventricular geometry in KLAB’s original PySeg workspace, cropped to the 3D viewer."
+        },
+        {
+          "src": "/projects/evidence/pyseg-features-poster.webp",
+          "alt": "PySeg’s phase selector, ventricular 3D viewer, measurements, and MRI slice panels.",
+          "caption": "Original platform feature demonstration: reviewing phases, rotating the ventricular view, and inspecting measurement plots. Cropped below the application header.",
+          "video": "/projects/evidence/pyseg-platform-features.mp4"
+        },
+        {
+          "src": "/projects/evidence/pyseg-volume-phases.webp",
+          "alt": "Left- and right-ventricular volume curves across cardiac phases in the original PySeg demonstration.",
+          "caption": "Volume-over-phase chart excerpt from the original PySeg application demo. These are archived demonstration values."
+        },
+        {
+          "src": "/projects/evidence/pyseg-workspace.webp",
+          "alt": "The original KLAB PySeg workspace with phase controls, measurements, 3D ventricles, and pinned MRI slices.",
+          "caption": "KLAB’s PySeg workspace, combining MRI slice review, ventricular measurements, and 3D visualization."
+        }
+      ]
     },
   ),
   p(
@@ -493,23 +629,45 @@ export const projects = [
     "RS-02",
     2023,
     "Tissue Cohort Discovery",
-    "An R Shiny tool for selecting tissue cohorts, inspecting distributions, and exporting matching records.",
+    "An R Shiny research tool connecting REDCap reports to reactive cohort selection, record-ID joins, distribution plots, and CSV export.",
     ["Scientific software", "Data analysis"],
     ["Web", "Data"],
     "UCI MIND · research software",
     [
-      b(
-        "The problem",
-        "Finding a cohort means combining several selection criteria and understanding what remains. The application brings cohort selection, visual summaries, and export into one interface. Its documented workflow connects to REDCap-backed records.",
-      ),
-      b(
-        "How it works",
-        "R Shiny reactive expressions represent demographic, clinical, and specimen-related filters. A combined-record selection feeds distribution plots and a download handler. The same selected cohort should drive both the charts and exported identifiers. The captured interface runs on synthetic demonstration records.",
-      ),
-      b(
-        "My part",
-        "At UCI MIND, I built the R Shiny application connected to the tissue repository’s REDCap records, bringing selection, visualization, and export into the research workflow.",
-      ),
+      {
+        "title": "Cohort discovery for tissue research",
+        "body": [
+          "At UCI MIND, I built an R Shiny application connected to the tissue repository’s REDCap records. The application brings cohort selection, summary statistics, and export into one research interface: users can choose demographic, diagnostic, and specimen-related criteria, inspect the resulting records, and carry the selected identifiers into subsequent repository work.",
+          "The interface exposes age at death, sex, race, ethnicity, case year, neuropathological diagnosis, APOE, UDS primary diagnosis, and UDS syndrome. Optional ranges cover postmortem interval, CSF, plasma, serum, CDR, and CDR sum."
+        ]
+      },
+      {
+        "title": "From REDCap reports to query controls",
+        "body": [
+          "A data-access function sends a form-encoded POST request to a configured REDCap report. CSV output initializes the interface’s available values, while JSON records feed the server’s selection functions. The application therefore builds much of its query vocabulary from the repository report rather than requiring users to enter database field values manually.",
+          "The control-building code derives categorical choices and numeric ranges from report columns. It presents blank sex and race values as Unknown, groups ages of 90 and above under a 90+ choice, and removes blank or N/A entries from several range controls. These transformations connect the report’s stored representation to the values shown in the interface."
+        ]
+      },
+      {
+        "title": "Reactive selection and record joins",
+        "body": [
+          "Each criterion has a Shiny reactive function that reads the relevant controls, selects matching report records, and returns a small table keyed by record_id. Numeric criteria use interval comparisons; categorical criteria use membership checks. Neuropathological diagnosis handling also splits comma-separated codes before checking selected values.",
+          "A combined-cohort reactive expression collects non-empty criterion tables and repeatedly merges them on record_id. This makes identity the link between demographic, clinical, and specimen selections while retaining the selected fields in the merged table. Alongside that table, the function constructs a readable description of the contributing criteria. Individual count outputs let users inspect matches before examining the combined result."
+        ]
+      },
+      {
+        "title": "Distributions and export",
+        "body": [
+          "The combined-cohort table drives its record count, criteria description, ggplot2 distribution, and CSV download handler. Its plot chooses case year when that column is available, with race and sex as fallback categories. Separately enabled views summarize the selected age interval and case-year range before the criteria are joined, giving context for the combined cohort.",
+          "The export handler writes the merged cohort table to a date-stamped CSV. That preserves record_id and the included criterion fields, connecting visual exploration to concrete records that can be identified in the repository."
+        ]
+      },
+      {
+        "title": "Research workflow and demonstration",
+        "body": [
+          "The engineering focus is the connection between a research data source, reactive query state, and interpretable outputs. Controls, per-criterion counts, a shared cohort table, and export make the selection process visible within the application. The portfolio captures run the original interface against 280 synthetic demonstration records; the displayed values are separate from the repository’s participant data."
+        ]
+      }
     ],
     [
       "Repository records",
@@ -518,7 +676,15 @@ export const projects = [
       "Identifier export",
     ],
     {
-      tech: ["R", "Shiny", "REDCap", "ggplot2"],
+      tech: [
+      "R",
+      "Shiny",
+      "REDCap API",
+      "ggplot2",
+      "tidyverse",
+      "data.table",
+      "shinyWidgets"
+    ],
       figures: [
         {
           src: "/projects/evidence/tissue-cohort-selection.jpg",
@@ -536,114 +702,67 @@ export const projects = [
     },
   ),
   p(
-    "c2c_survey_app",
-    "video-study",
-    "RS-03",
-    2024,
-    "C2C Video Study",
-    "A participant-facing video survey with access checks, completion state, and REDCap-linked data capture.",
-    ["Scientific software", "Software"],
-    ["Web", "Data"],
-    "UCI MIND · study software",
-    [
-      b(
-        "The workflow",
-        "The application supports a discrete-choice video study. A participant enters an assigned flow, views study material, and submits responses. Application state determines the next page and whether the survey has already been completed.",
-      ),
-      b(
-        "Implementation and scope",
-        "Flask routes coordinate access-key mapping, introductory pages, video pages, survey responses, and completion. REDCap helpers read and write study records. The inspected routing checks completion and previously assigned video data before continuing. This case study concerns the study software, not the research findings; its diagram uses no participant data.",
-      ),
-      b(
-        "My part",
-        "My work at UCI MIND covered the full-stack video-survey application and its research-data integration for remote cognitive studies.",
-      ),
-    ],
-    [
-      "Participant access",
-      "Study & video state",
-      "Response capture",
-      "REDCap record",
-    ],
-    { tech: ["Python", "Flask", "JavaScript", "REDCap", "Docker"] },
-  ),
-  p(
-    "zigzag_fastapi_backend",
-    "zigzag",
-    "RS-04",
-    2024,
-    "ZigZag Research Automation",
-    "A Vue/FastAPI workflow turning selected research records into standardized PowerPoint material.",
-    ["Scientific software", "Software"],
-    ["Web", "Data"],
-    "UCI MIND · workflow automation",
-    [
-      b(
-        "The task",
-        "Repeatedly preparing standardized slides creates a mechanical step between selecting a record and producing study material. ZigZag provides an interface to request the relevant data and trigger generation through one workflow.",
-      ),
-      b(
-        "How it works",
-        "The Vue frontend selects records and calls FastAPI. Backend routes retrieve record/visit selections and accept output requests. The documented system connects SQL Server queries to Visual Basic Script-based PowerPoint manipulation. The frontend and backend are presented together as one project. The schematic contains no patient data and makes no unmeasured time-saving claim.",
-      ),
-    ],
-    [
-      "Vue selection",
-      "FastAPI orchestration",
-      "Record / visit query",
-      "PowerPoint output",
-    ],
-    {
-      tech: ["Vue", "Python", "FastAPI", "SQL Server", "VBS"],
-      sources: [
-        {
-          label: "Backend source",
-          url: "https://github.com/iankuys/zigzag_fastapi_backend",
-          public: true,
-        },
-        {
-          label: "Frontend source",
-          url: "https://github.com/iankuys/zigzag_frontend",
-          public: true,
-        },
-      ],
-    },
-  ),
-  p(
     "poker",
     "poker",
     "EX-01",
     2022,
     "Online Poker",
-    "A multiplayer poker application combining C game rules, TCP communication, and a GTK interface.",
-    ["Networking", "Software"],
+    "A C11 multiplayer game built directly on POSIX TCP sockets, with a binary state protocol, pthread coordination, and a GTK/Cairo client.",
+    ["Networking", "Concurrency", "Software"],
     ["Desktop"],
-    "Collaborative coursework · original project 2022",
+    "Socket programming · concurrent multiplayer systems",
     [
-      b(
-        "The project",
-        "The networked card game separates its client, server, game rules, and deck operations into C modules. The current repository is a fork of the collaborative project. The screenshots document the original desktop interface.",
-      ),
-      b(
-        "Implementation and context",
-        "The inspected Makefile compiles with GCC using C11 and pthreads, linking GTK 2 for the client. That is the build represented here, despite the C++/GTK 3 wording in the README. This is collaborative coursework; sole authorship of every module is not implied. Protocol behavior, disconnections, and synchronized game state are the systems questions behind the visible game.",
-      ),
+      {
+        "title": "From poker rules to a networked application",
+        "body": [
+          "Online Poker implements a multiplayer Texas Hold’em session using C, POSIX TCP sockets, and a native desktop interface. The source separates deck operations, betting and hand evaluation, client presentation, and server connections. Its game-state structure represents the current stage, player actions and balances, pot, amount to call, player turn, community cards, and shuffled deck.",
+          "Explicit stage values represent preflop, flop, turn, river, and the winning state. GTK 2 supplies buttons and other input widgets; Cairo draws cards, player information, balances, turn highlights, and the table. This connects rule transitions to both a visual state and a state that can be exchanged between processes."
+        ]
+      },
+      {
+        "title": "Connection lifecycle and binary protocol",
+        "body": [
+          "The server creates an IPv4 stream socket, binds a port, listens, and accepts connections. Each accepted player receives an integer ID and a dedicated pthread. Player zero acts as host: it initializes the deck, deals cards, sets the player count and balances, and sends the initial GAMESTATE. The server waits for the configured players before distributing that snapshot.",
+          "Two packet types distinguish publishing an update from requesting the current state. An update carries the client’s GAMESTATE; a request returns the server’s shared snapshot. The implementation writes C enums and structures directly to TCP, making its in-memory representation the wire format. This keeps serialization direct and assumes compatible type sizes, structure layout, and byte order between peers."
+        ]
+      },
+      {
+        "title": "Concurrency, polling, and move application",
+        "body": [
+          "A mutex serializes access to the server’s shared snapshot. During active play, each client uses a background network thread to request fresh state at roughly 100 ms intervals, while GTK processes input and redraws the interface. Local input handlers check whose turn it is, record actions such as fold, call, check, or raise, and run game logic before publishing the resulting state.",
+          "The server coordinates shared snapshots while each client applies the game rules before publication. The GTK interface checks turn ownership, translates actions into changes to bids, balances, and the pot, and advances betting stages when a round completes. Network synchronization and rule execution are therefore separate responsibilities within the application."
+        ]
+      },
+      {
+        "title": "Representation and systems trade-offs",
+        "body": [
+          "Full-state snapshots include the deck and players’ cards. The interface hides opponents’ hands until the appropriate stage, while the protocol assumes cooperative peers. Enforcing private-card visibility or validating every move centrally would require a different server/protocol boundary. This makes the project’s trust model a concrete part of its systems design.",
+          "Developed collaboratively as systems coursework, it brings connection setup, binary communication, thread coordination, game rules, and rendering into one application. The original screenshots document its client interface. The actual C11/GTK 2 build and archived source provide a concrete case study of how representation, synchronization, and presentation interact in a multiplayer program."
+        ]
+      }
     ],
-    ["GTK client", "TCP messages", "Server state", "Game & deck rules"],
+    ["POSIX TCP sockets", "Binary state protocol", "pthreads & shared state", "GTK / Cairo client"],
     {
-      tech: ["C11", "GTK 2", "Sockets", "pthreads"],
+      tech: [
+      "C11",
+      "POSIX sockets",
+      "TCP",
+      "pthreads",
+      "GTK 2",
+      "Cairo"
+    ],
       yearNote:
-        "Original project dated 2022 in the existing portfolio; this source fork was created in 2025.",
+        "Collaborative project originally dated 2022; the current source repository is a later fork. Implementation details follow the C11/GTK 2 build and source code.",
       figures: [
         {
           src: "/projects/poker-game/poker-game.png",
-          alt: "Original multiplayer poker desktop interface.",
-          caption: "Original screenshot of the collaborative poker project.",
+          alt: "Original poker client displaying a preflop round, player balances, cards, and betting controls.",
+          caption: "Original multiplayer client during a preflop betting round.",
         },
         {
-          src: "/projects/poker-game/poker-game-2.png",
-          alt: "Second original poker client view.",
-          caption: "Another view of the original desktop client.",
+          src: "/projects/evidence/poker-clients.webp",
+          alt: "Two original poker clients showing the same community cards, pot, and completed round from different player views.",
+          caption: "Two clients displaying a shared round with different player hands. Cropped from the original project screenshot to the application windows.",
         },
       ],
     },
@@ -654,189 +773,66 @@ export const projects = [
     "EX-02",
     2021,
     "Space Hell",
-    "A C++/SFML bullet-hell game connecting player input, enemy projectiles, collision handling, and rendered state.",
+    "A C++/SFML bullet-hell simulation with vector-based projectile dynamics, hitbox collision detection, and state-driven enemy waves.",
     ["Software"],
     ["Desktop"],
-    "Game programming · C++",
+    "Interactive simulation · C++ / SFML",
     [
-      b(
-        "The game",
-        "Space Hell is a stage-based shooter in which the player navigates enemy projectiles. The existing project archive includes screenshots and a gameplay recording. The application connects continuously changing game state to an interactive rendered scene.",
-      ),
-      b(
-        "Engineering focus",
-        "A game loop brings together input, simulation, and rendering. Enemy behavior and projectile patterns must remain coordinated with collisions, player state, and progression. The visual material shows the game itself; it is not a performance benchmark or a claim that every visual asset was authored from scratch. Implementation discussion is limited to the archived C++/SFML project.",
-      ),
+      {
+        "title": "Coordinating an interactive simulation",
+        "body": [
+          "Space Hell is a two-dimensional bullet-hell game built in C++ with SFML. Its main engineering problem is coordinating player input, moving enemies, many projectiles, collision response, and encounter progression inside a responsive visual loop. The Game class owns collections of enemies, player bullets, enemy bullets, and upgrades, along with the current wave, score, combo, and boss state.",
+          "The run loop processes window events, measures elapsed time, updates the game while the player remains alive, and renders the scene. Update routines handle mouse position, player control, enemy behavior, projectile movement, collisions, upgrade timers, and interface values. SFML supplies the window, graphics, input, and audio; the C++ logic defines how those resources participate in the game."
+        ]
+      },
+      {
+        "title": "Projectile geometry and reusable patterns",
+        "body": [
+          "Aimed fire begins with the displacement from an enemy to the player, normalized into a direction vector. An atan2-derived angle orients the enemy sprite. The spread routine rotates the aim vector in both directions using sine and cosine, producing a center shot and two angled shots whose separation is controlled by a pattern parameter.",
+          "Radial fire generates twelve direction vectors at 30-degree intervals around a circle. Sequential wave fire retains a base aim direction and uses a shot counter to sweep through angular offsets. Cluster shots retain a target position and can burst into a radial pattern. These routines reuse a small set of geometric operations while varying texture, hitbox, projectile type, origin, speed, and angular offset."
+        ]
+      },
+      {
+        "title": "Collision events and entity lifetimes",
+        "body": [
+          "Rectangular hitbox intersections detect contacts between player bullets and enemies, enemy bullets and the player, and the player and enemies. A hit can remove a projectile, reduce health, increase score, destroy an enemy, or trigger an upgrade drop. Enemy destruction increases the combo multiplier; damage to the player resets it and starts a temporary invulnerability interval.",
+          "Projectiles and enemies are stored in STL vectors and removed as their lifetimes end. Collision code therefore connects geometry to discrete state changes and collection updates. Direct intersection checks iterate over the relevant entity collections, so active entity counts determine how much pairwise collision work is performed during an update."
+        ]
+      },
+      {
+        "title": "Wave progression and timing",
+        "body": [
+          "A current-wave switch dispatches ten staged wave routines followed by a boss encounter. Enemy types select different movement and firing behavior, while boss pattern routines change attacks and firing rates with boss state. Encounter sequencing and projectile construction are distinct parts of the code, allowing a common firing primitive to appear in different waves.",
+          "Timing combines measured elapsed time for upgrade lifetimes with counters advanced by individual updates for other mechanics, including player invulnerability. The archived gameplay recording shows the interaction of these systems in motion. As a collaborative game project, Space Hell brings interactive geometry, event-driven state changes, and resource and entity management into one interactive application."
+        ]
+      }
     ],
-    ["Player input", "Entity updates", "Collisions & state", "SFML rendering"],
+    ["Input & entity state", "Projectile geometry", "Collision events", "Progression & rendering"],
     {
-      tech: ["C++", "SFML", "Game programming"],
+      tech: [
+      "C++",
+      "SFML",
+      "STL"
+    ],
+      yearNote: "Collaborative C++/SFML game project, originally developed in 2021.",
       figures: [
         {
-          src: "/projects/space-hell/spacehell-2.png",
-          alt: "Original Space Hell screenshot with player and enemy projectiles.",
-          caption: "Original project screenshot and gameplay recording.",
+          src: "/projects/evidence/space-hell-gameplay.webp",
+          alt: "Space Hell gameplay with the player ship, enemy ships, colored projectile patterns, and score display.",
+          caption: "Gameplay frame from the original Space Hell recording, showing enemy ships and projectile patterns.",
           video: "/projects/evidence/space-hell.mp4",
         },
       ],
     },
   ),
-  p(
-    "liveSheets",
-    "live-sheets",
-    "EX-03",
-    2025,
-    "LiveSheets",
-    "A collaborative grid demonstrating shared in-memory state and Socket.IO edit broadcasts.",
-    ["Networking", "Software"],
-    ["Web", "Experiment"],
-    "Realtime application · compact experiment",
-    [
-      b(
-        "The experiment",
-        "A shared five-by-five grid makes realtime synchronization visible. A client edits a cell and sends its coordinates and value to the server. Other connected clients receive the broadcast and display the corresponding change.",
-      ),
-      b(
-        "Implementation and limits",
-        "The Flask/Socket.IO server stores the sheet in memory and handles change, connect, and disconnect events. This is a focused synchronization example. It does not implement durable storage, a formula engine, or a conflict-resolution algorithm such as a CRDT. Those boundaries make the state transitions easy to inspect without implying the capabilities of a full spreadsheet.",
-      ),
-    ],
-    ["Cell edit", "Socket.IO event", "In-memory grid", "Client broadcast"],
-    { tech: ["Python", "Flask", "Socket.IO", "JavaScript"] },
-  ),
-  p(
-    "FlaskChatApp",
-    "flask-chat",
-    "EX-04",
-    2025,
-    "Flask Chat",
-    "Room-based messaging with session state, join/leave events, and in-memory message history.",
-    ["Networking", "Software"],
-    ["Web", "Experiment"],
-    "Realtime application · Flask",
-    [
-      b(
-        "The application",
-        "A user creates or joins a room using a code. Flask session values associate a name and room with the browser. Socket.IO carries the messages and membership events, while templates provide the page structure.",
-      ),
-      b(
-        "Implementation and limits",
-        "A server dictionary stores rooms, member counts, and messages. Handlers send to one room and append to its history; connection handlers update membership. This small design exposes the lifecycle directly. Because the state lives in one process, it does not demonstrate durable history or synchronization across multiple server instances.",
-      ),
-    ],
-    [
-      "Room code & session",
-      "Socket.IO connection",
-      "Room membership",
-      "Messages & history",
-    ],
-    { tech: ["Python", "Flask", "Socket.IO", "Jinja"] },
-  ),
-  p(
-    "tcp_chat_app",
-    "tcp-chat",
-    "EX-05",
-    2025,
-    "TCP Chat",
-    "A socket-server exercise for client connections, threaded message handling, and broadcasts.",
-    ["Networking", "Concurrency"],
-    ["Experiment"],
-    "Networking study · Python sockets",
-    [
-      b(
-        "The mechanism",
-        "The Python source separates accepting a TCP connection, handling a client, and broadcasting a message to other connected clients. Each handler runs in a thread, making the connection lifecycle and shared client state visible parts of the program.",
-      ),
-      b(
-        "What it demonstrates",
-        "Join/leave and broadcast behavior illustrate how a server coordinates several sockets. This is a small networking exercise, not a complete messaging service. Message framing, disconnect recovery, resource limits, and transport security each require an explicit design beyond the core example. The diagram describes the implemented server-mediated flow.",
-      ),
-    ],
-    ["TCP connection", "Client thread", "Shared sockets", "Broadcast"],
-    { tech: ["Python", "Sockets", "Threads"] },
-  ),
-  p(
-    "AspireChatApp",
-    "aspire-chat",
-    "EX-06",
-    2025,
-    "Aspire Chat",
-    "A .NET prototype combining Blazor pages, authentication components, and a SignalR chat hub.",
-    ["Networking", "Software"],
-    ["Web", "Experiment"],
-    ".NET application · prototype",
-    [
-      b(
-        "The structure",
-        "The source separates an API service, an Aspire app host, shared service defaults, and a Blazor web application. Custom registration, login, and chat pages sit alongside framework starter pages. A SignalR hub supplies the realtime chat component.",
-      ),
-      b(
-        "Implementation scope",
-        "The repository includes a database context and migrations, an authentication controller, and a web authentication-state provider. This is a framework-integration prototype: it connects account-related interface state to a realtime interaction. The presence of those components is not a security audit or evidence of production deployment.",
-      ),
-    ],
-    [
-      "Blazor interface",
-      "Authentication state",
-      "SignalR hub",
-      "API & storage",
-    ],
-    { tech: ["C#", ".NET Aspire", "Blazor", "SignalR"] },
-  ),
-  p(
-    "java-swing-calendar",
-    "calendar",
-    "EX-07",
-    2023,
-    "Java Swing Calendar",
-    "A desktop calendar exploring event models, date-based views, users, and local persistence.",
-    ["Software"],
-    ["Desktop"],
-    "Desktop application · Java Swing",
-    [
-      b(
-        "The application",
-        "The calendar organizes events around a desktop date view. Java classes separate the event and user models, calendar pages, date panels, and interface components. Swing event handlers connect a selected date to the relevant stored event information.",
-      ),
-      b(
-        "State and interaction",
-        "The GUI reads events from the calendar model and displays their titles and start times. The project explores date navigation, user context, and event editing in a stateful desktop application. Its local-file storage model is different from a hosted scheduling service; distributed synchronization is outside the scope of this implementation.",
-      ),
-    ],
-    ["Date selection", "Calendar model", "Event editing", "Local files"],
-    { tech: ["Java", "Swing", "Local files"] },
-  ),
-  p(
-    "budget_buddy_react_node",
-    "budget-buddy",
-    "EX-08",
-    2024,
-    "Budget Buddy",
-    "A React/Node prototype exploring the boundary between a banking-data API and a budgeting interface.",
-    ["Software", "Data analysis"],
-    ["Web", "Experiment"],
-    "Financial-data application · prototype",
-    [
-      b(
-        "The integration",
-        "The React frontend includes Plaid Link components and a small dashboard structure. A Node backend uses the Plaid SDK for token creation and API interaction, connecting a browser-based linking flow to server-side requests.",
-      ),
-      b(
-        "Implemented scope",
-        "This is an integration prototype rather than a complete finance product. Several dashboard and planner components are minimal, and backend code follows Plaid sample patterns. The technical subject is the API handoff and application structure. A complete budgeting workflow, security properties, or real-account behavior are not established by the presence of the integration.",
-      ),
-    ],
-    ["React interface", "Plaid Link", "Node API", "Data presentation"],
-    { tech: ["React", "TypeScript", "Node.js", "Plaid"] },
-  ),
 ];
 export const featuredSlugs = [
+  "manual-segmentation",
+  "tissue-cohort-discovery",
   "inflow",
   "linkedin-agent",
   "thread-scheduling",
-  "manual-segmentation",
-  "smart-curtains",
-  "tissue-cohort-discovery",
+  "ml-experiments",
 ];
 export const fieldNames = [...new Set(projects.flatMap((p) => p.fields))];
 export const mediumNames = [...new Set(projects.flatMap((p) => p.media))];

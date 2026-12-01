@@ -1,0 +1,78 @@
+{
+  "source": "iankuys/linkedin_agent@b5e3196f805d7dc9ccda2e9734a9cfcb513bb78d",
+  "registered_tools": [
+    "CheckAuthTool",
+    "NavigateLinkedInTool",
+    "PromptLoginTool",
+    "CreateSearchStrategyTool",
+    "SmartCandidateSearchTool",
+    "GetCollectedCandidatesTool",
+    "ExtractCandidateProfilesTool",
+    "CandidateEvaluationTool",
+    "CandidateOutreachGenerationTool",
+    "SaveOutreachResultsTool"
+  ],
+  "phase_functions": {
+    "CreateSearchStrategyTool": "create_search_strategy",
+    "SmartCandidateSearchTool": "smart_candidate_search",
+    "ExtractCandidateProfilesTool": "extract_candidate_profiles",
+    "CandidateEvaluationTool": "evaluate_candidates_quality",
+    "CandidateOutreachGenerationTool": "generate_candidate_outreach"
+  },
+  "files": [
+    {
+      "path": "agents/linkedin_agent.py",
+      "sha256": "4e18f576c9c2abe8c362293433d99e5012246d3e476f4c4a9946a5435753d1df"
+    },
+    {
+      "path": "runner/workflow_manager.py",
+      "sha256": "0ec18e6fe502d575e0f1235e49021d75b707b7c726060aa2b215144e1bf3ae6a"
+    },
+    {
+      "path": "core/workflow_state.py",
+      "sha256": "6dc7d8394daaa3433999fb4b78edf376f05acd342bdedd747343fa43a349bd29"
+    },
+    {
+      "path": "utils/role_prompts.py",
+      "sha256": "70b92c50aaafc5c14ededac83f33371eaac677698223fae65583796154a53e20"
+    },
+    {
+      "path": "vendor/claude_web/tools/web_tool.py",
+      "sha256": "6471b9d135592bb89fab5c84f47c05b1a7837b9196105fd22d8f858a86fb78f8"
+    },
+    {
+      "path": "tools/strategy_creation.py",
+      "sha256": "5346ab7edffb8e84d8ea18fbe93a42947222b45a98e73314942452b46fa2d4fb"
+    },
+    {
+      "path": "tools/smart_search.py",
+      "sha256": "c0fe0cad08561ac0f4ca3b11f77e8ec131e0ffbb8249fbe0fee0236d2356d2f1"
+    },
+    {
+      "path": "tools/targeted_extraction.py",
+      "sha256": "70a58480fbc20d20a82f4bef8a5e40bf9897f0b070295e251147c4fee60f41b7"
+    },
+    {
+      "path": "tools/candidate_evaluation.py",
+      "sha256": "279d60ba5985cea46a232a82706c5ef21e5a104d538727bad3083f888e632ebf"
+    },
+    {
+      "path": "tools/candidate_outreach.py",
+      "sha256": "c1d2fd51596df8abf1344949062a13e53402db09e1429ee7b5ba9a509541f6ee"
+    }
+  ],
+  "figure_type": "Source-based static architecture. Graphviz layout; no model execution, timing trace, synthetic measurements, or AI-generated image.",
+  "renderer": "Graphviz dot 14.1.2",
+  "outputs": [
+    {
+      "file": "linkedin-agent-architecture.svg",
+      "sha256": "6ec54c30182dd335ee7b6d22ff4359b0239d23c3455a11139d3f838a987d3542",
+      "dotSha256": "cd60ecc8a8f65edc0130497f06b2b6aef94e24cc292fb6712414c2a95b09ce82"
+    },
+    {
+      "file": "linkedin-agent-workflow.svg",
+      "sha256": "405f96a2d597185f1cc380225dd12ca207a5f43751a2909b8b64e471f92eec1c",
+      "dotSha256": "648a01dcf258305318eab6b9bdc548e6726ffabdbdb0b2d0d7f26962b915776d"
+    }
+  ]
+}

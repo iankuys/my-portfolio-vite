@@ -1,12 +1,12 @@
 # Real project captures
 
-Captured and integrated November 30, 2026 on `feat/quiet-portfolio-style`. Replaces the generic overview figures for Manual Segmentation / PySeg, Tissue Cohort Discovery and Converge. Existing catalogue controls, routes, themes, video controls and still-image viewer remain in use. Other project imagery is unchanged.
+Initial captures integrated November 30, 2026 on `feat/quiet-portfolio-style`, replacing the generic overview figures for Manual Segmentation / PySeg, Tissue Cohort Discovery and Converge. The December 1 curation pass adds Inflow and archived agent/ML artifacts, and reduces the published catalogue to nine cases. Existing catalogue controls, themes, video controls and still-image viewer remain in use. Omitted project routes now resolve to the dedicated not-found page.
 
 ## Sources and capture conditions
 
 | Project | Original source | Shipped material |
 | --- | --- | --- |
-| PySeg / Manual Segmentation | `KLAB-UCI/pyseg-frontend` at `ca247ba8ee74dc104f027f2e6fd584ae857f9ed9`, `public/ManualSegmentationCropped.gif` and `public/AppDemo.png` | MRI contour-editing poster and MP4; full lab workspace as a second figure; existing standalone geometry demo retained third. |
+| PySeg | `KLAB-UCI/pyseg-frontend` at `ca247ba8ee74dc104f027f2e6fd584ae857f9ed9`, `public/ManualSegmentationCropped.gif`, `public/AppDemo.png` and `public/FeatureDemo.gif` | Approved MRI still cover; original 3D ventricular crop, optional platform feature recording, archived volume plot excerpt and full workspace inside the case study. |
 | Tissue Cohort Discovery | `iankuys/tissue-repo-discovery` at `47b4acac1cc3b3ec5d0da6e27ae71d04ec48acc1` | Original R Shiny UI and reactive server, running locally with 280 synthetic records. Female selection produces 145 common records. Cover shows the filters and case-year plot; second figure includes the age distribution. No REDCap service or participant records were used. |
 | Converge | `iankuys/Converge` at `13e655b7f79331c2810953bad4ff33a1b44d50da` | Unchanged Next.js `/messages` interface, with 12 fictional messages and local platform/classification/reply fixtures. The selected message exposes the detail panel. No live messaging platforms or model service were connected. |
 
@@ -18,9 +18,9 @@ The Converge dashboard was considered but not shipped: its original platform car
 
 The MRI GIF has 202 frames over 21.180 seconds. Poster frame 101 retains the original 516 × 516 geometry. The MP4 is a 20 fps H.264 encoding of the original frames and passes a full decode; the slight encoded duration rounding is 21.2 seconds. `AppDemo.png` was converted to WebP without composition changes. No synthetic shapes or labels were added.
 
-Tissue was captured at nominal 1280 × 1024 and Converge at 1440 × 1152. The screenshot surface excludes the browser scrollbar, producing 1265 × 1012 and 1425 × 1140 JPEGs respectively. Both retain a 5:4 aspect ratio. Original app colors are preserved in Quiet's existing neutral mat; Small and Middle contain the image. Fill leaves the MRI contour visible and retains the complete 5:4 interface captures. Phone thumbnails provide visual recognition; project pages and the image viewer provide the readable full-size interface.
+Tissue was captured at nominal 1280 × 1024 and Converge at 1440 × 1152, producing raw 1265 × 1012 and 1425 × 1140 JPEGs. The rightmost 15 pixels contained a captured scrollbar. At Ian's request, this strip was removed with `jpegtran -copy all -optimize -perfect -crop`, retaining the original JPEG coefficients without re-encoding the interface. Shipped dimensions are 1250 × 1012 for both Tissue figures and 1410 × 1140 for Converge. Raw captures are preserved. Original app colors remain in Quiet's existing neutral mat; Small and Middle contain the image, and Fill retains the important content. Phone thumbnails provide visual recognition; project pages and the image viewer provide the readable full-size interface.
 
-Six new assets in `public/projects/evidence/` total about 717 KB. Old generic SVGs remain on disk but are no longer referenced by these three figure sets.
+Six new assets live in `public/projects/evidence/`. Old generic SVGs remain on disk but are no longer referenced by these three figure sets.
 
 ## Validation
 
@@ -28,5 +28,81 @@ Six new assets in `public/projects/evidence/` total about 717 KB. Old generic SV
 - 24 browser checks passed: three covers across all three mats, filter fallback, Field focus/count, both recordings playing, galleries, keyboard trap/Escape/focus restoration, Work return state, dark previews, and 390px phone thumbnails/detail/viewer. No browser console errors were captured.
 - A fresh review found a recording-link regression when the old standalone video moved into the gallery. The new test failed before the fix and passed afterward; secondary video captions now expose a Play recording link alongside still-image enlargement.
 - Quiet's current reference was visually inspected for restrained serif hierarchy, ruled lists, spacing and matted imagery. Timo's current Work page was checked for Cabinet/Field, three mats and section/field/medium controls; these remain available locally.
+- After trimming the captured scrollbar strips, the production build and all 27 static-output tests passed. Ten targeted browser checks passed across all three mats, Tissue's second figure, phone thumbnails and dark mode. No browser console errors were captured. The capture directories retain the untrimmed originals and before/after QA screenshots.
 
 The workspace retains raw captures, source facts, fixture scripts, the PySeg hash/provenance JSON, verification logs and desktop/phone QA screenshots under `outputs/three-project-captures/` and `work/three-project-captures/`. No remote push or publication is part of this change.
+
+## Curated evidence additions — December 1, 2026
+
+| Project | Source revision | Applied evidence and limits |
+| --- | --- | --- |
+| Inflow | `iankuys/Inflow@c92ed994c8744ef51b877ee1da1e804fdabe76bf` | Actual unchanged Next.js interface captured earlier with ten fictional emails, classification groups and a prepared reply. Compact inbox is the cover; wide workspace and reply controls are additional figures. No live mailbox, model provider, database or Temporal service was connected. The rightmost 15px scrollbar strip is cropped; native interface colors remain. |
+| LinkedIn Recruitment Agent | `iankuys/linkedin_agent@b5e3196f805d7dc9ccda2e9734a9cfcb513bb78d` | The first candidate's score and breakdown are a verbatim excerpt of `examples/sample_scoring_report.md`, rendered as an artifact and captured locally. The original malformed Date paragraph, strengths and prose analysis are outside the chosen excerpt. Sample scores do not establish model accuracy, candidate suitability or a live LinkedIn run. This is rendered example output, not a new product UI. |
+| NLP & ML Experiments | `iankuys/nlp-and-ml-experiments@5032e19c0c344621f4616ce6ae5c1cb081a90ed8` | The cover re-renders 15 original Graphviz nodes/edges through depth 4 of the archived `decision_tree`; deeper descendants are omitted for legibility. All retained split labels, counts and colors are unchanged. Full archived `decision_tree.pdf` is rendered as a second figure; the original `carlength_vs_price_regresion_line.png` is the third. No model was retrained, and no new evaluation or scientific novelty is claimed. |
+
+The tree and report have neutral 5:4 white framing so Fill preserves their complete content. The report SVG embeds its actual captured WebP pixels; the tree changes only its viewport/matting around original Graphviz content. The full tree PDF was rendered with Poppler. JPEG crops/WebP conversion preserve the source composition; no AI-generated diagram, screenshot or result was introduced.
+
+Latest validation: 21 unit/presentation tests, lint, production build (13 static routes), 15 static-output tests, 39 normal HTTP/asset/range checks, 13 additional omitted-route HTTP404 checks and 41 targeted browser checks passed. Browser checks cover all nine desktop and phone covers, all mats for the new shapes, home shuffling, research filtering, Field links, new galleries, graph phone viewer and dark mode. No desktop or phone console errors were captured. Quiet's current reference was visually compared again; existing Timo catalogue behavior remains. Raw captures, artifact sources and QA live under `outputs/remaining-captures/` and `work/remaining-captures/`.
+
+See `docs/project-curation.md` for the explicit editorial selection and omitted projects. This pass remains local; no commit, remote push or deployment was requested.
+
+## PySeg platform and restored Space Hell — December 1, 2026
+
+Ian approved the existing scientific MRI image as PySeg's first thumbnail. It and its recording are unchanged. The entry is now titled PySeg, keeps its stable `/work/manual-segmentation` route, and presents KLAB's cardiac MRI platform rather than the standalone personal manual-seg repository. The public organization is `https://github.com/KLAB-UCI`; the actual frontend/backend repositories are identified as currently private. No repository visibility was changed. Space Hell was restored at Ian's request, with its existing screenshot, gameplay recording and original C++/SFML description. Object Detection was omitted, keeping nine published cases.
+
+New media comes directly from the original frontend documentation at the revision above:
+
+| Asset | Native source and preparation |
+| --- | --- |
+| `pyseg-ventricles.webp` | `AppDemo.png` (3456 × 1938), crop x=1938, y=332, width=600, height=600; original red/green ventricular model in its black viewer. |
+| `pyseg-features-poster.webp` | `FeatureDemo.gif` at 3.5 seconds, crop x=0, y=70, width=940, height=448. |
+| `pyseg-platform-features.mp4` | Entire original feature GIF, same 940 × 448 body crop below the application header, H.264 at 15 fps, 15.933 seconds. The original 3D rotation, phase controls, MRI panels and plots remain; full decode passed. |
+| `pyseg-volume-phases.webp` | `FeatureDemo.gif` at 8.5 seconds, crop x=0, y=250, width=940, height=210. Caption explicitly identifies this as an excerpt and the values as archived demonstration data. |
+
+No geometry, curves, measurements, contours or colors were redrawn. The standalone personal geometry prototype is no longer a figure in the public PySeg case. The full original AppDemo workspace remains the fifth figure. Original hashes, output hashes and preparation details are retained in `outputs/pyseg-platform/media/provenance.json`; source inspections and browser QA remain in the adjacent directories.
+
+The platform description was checked against frontend `ca247ba8ee74dc104f027f2e6fd584ae857f9ed9` and backend `91cbe009cdd5871b0d346dfefe98624e661bad7e`. Ian's contributions include MRI canvas overlays, mask outlining/manual tools, task queue/progress views, Pinia state and backend task-response handling. The model pipeline and Three.js ventricular viewer are collaborative platform capabilities; the 3D implementation is authored by Kenny Tang. The final source-attribution review found no actionable issues.
+
+Latest validation: 22 unit/presentation tests, 15 static-output tests, lint/build (13 static routes), 41 HTTP/asset/range checks and 13 omitted-route HTTP 404 checks passed. An additional 21 targeted browser checks passed for both restored/updated entries, all three mats, original MRI and feature recording playback, all five gallery images, catalogue return state, 390px Work thumbnails and 3D viewer, and dark mode. No browser console errors were captured. The preview remains running at `http://localhost:4173/`; changes are local and uncommitted.
+
+## Still cover and research copy amendment — December 1, 2026
+
+At Ian's request, PySeg's cover now renders the approved MRI image as an enlargeable still, with no embedded video or playback controls. The original MRI MP4 remains on disk but is no longer referenced by the case study. The optional feature recording remains a link beside figure 3 inside the gallery.
+
+The write-up now leads with deep learning for cardiac MRI, trained fully convolutional networks, left/right ventricular masks, contour refinement, quantitative measurements and 3D geometry. These claims follow `worker/segmentation/fcn.py` (TensorFlow/Keras FCN architecture, loaded weights, inference) and `phase_detection.py` (LV/RV inference and phase/volume handling). The copy describes the platform's trained networks without claiming Ian personally trained them, invented the architecture, or obtained an unverified accuracy result. Ian's contribution remains the reviewed research interface and application infrastructure. The MRI caption continues to identify editable contours.
+
+Verification: the two still-cover assertions failed against the old video cover before the data change, then passed. All 22 unit/presentation tests, lint, build, 15 static-output tests, 40 HTTP/asset/range checks and 13 omitted-route HTTP 404 checks pass. Five additional browser checks confirm the still cover, enlargement, research headings, retained 3D gallery and 390px light/dark fit, with no console errors. Screenshots and results are in `outputs/pyseg-still/`. The preview remains running; no commit or push performed.
+
+## Online Poker restoration — December 1, 2026
+
+Ian requested restoring Online Poker with the networking and systems work foregrounded. The lead now identifies C, POSIX TCP sockets, a custom binary state protocol and a multithreaded server. The description follows actual source rather than the README's C++17/GTK 3 label: the Makefile compiles C11 with GCC, pthreads and GTK 2; client rendering uses Cairo.
+
+Reviewed files: `src/server.c` blob `88f2620dbb6c354f62fc2da9027e546ac17a5b11`, `src/client.c` blob `7f5559dc48788b0f60d00187bc58a91f50a57784`, `src/game.h` blob `8815e1708ed0f9c4fc1a0b4205861b665381e1d6` and `Makefile` blob `7f276be3cb13ab03d3569f6b5e548024ac715432`, from `iankuys/poker`. The server performs bind/listen/accept, assigns player IDs and creates per-connection pthreads. `GS_UPDATE` and `GS_REQUEST` distinguish writes and snapshot reads; a mutex protects shared server state. The client advances moves locally and polls snapshots at roughly 100 ms intervals. The write-up does not claim server-authoritative move validation, robust portable serialization, distributed consensus, measured latency or sole authorship.
+
+The cover remains the original `public/projects/poker-game/poker-game.png`. The second original PNG is cropped to x=0, y=0, width=1282, height=505, retaining both complete application windows while removing the terminal and desktop strip. `poker-clients.webp` is a lossless encoding of those pixels. No UI, cards or results were regenerated. Source facts, native crop and QA screenshots are retained under `outputs/poker-restore/`.
+
+The catalogue now has ten cases, retaining Home's six featured/two rotating selection. The curation assertion failed before restoration, then passed. Latest checks: 22 unit/presentation tests, lint/build (14 routes), 16 static-output tests, 43 HTTP/asset/range checks, 12 omitted-route HTTP 404 checks and nine targeted browser checks all pass. Browser checks cover the case, two-client gallery, Networking filter, three mats, dark mode and 390px catalogue/detail/viewer; no console errors were captured. Preview remains running; no commit or push performed.
+
+## Space Hell gameplay thumbnail — December 1, 2026
+
+At Ian's request, replace the credits-screen cover with a frame at 25 seconds from the existing `public/projects/evidence/space-hell.mp4`. The original 960 × 714 frame shows active gameplay, enemy ships, the player and colored projectile patterns. Add 27 pixels of black padding above and below to make a 960 × 768 (5:4) lossless WebP; this retains the entire HUD and frame in all three catalogue mats. No scene content was redrawn or generated. `space-hell-gameplay.webp` is now the catalogue cover, project poster and enlarged still. The existing gameplay recording remains available in the case study.
+
+Source/output SHA-256 hashes, native frame and padding details are retained in `outputs/space-hell-thumbnail/provenance.json`. All 22 unit/presentation tests, lint/build, 16 static-output tests, 43 HTTP/asset/range checks and 12 omitted-route HTTP 404 checks passed. Seven targeted browser checks cover all mats, dark mode, 390px thumbnail/viewer, and the project poster with its retained video reference; no console errors were captured. The user's Work preview was refreshed to show the new gameplay image. Changes remain local and uncommitted.
+
+## Space Hell technical case-study copy — December 1, 2026
+
+Ian requested a more rigorous, research-oriented description. The summary and body now explain the interactive simulation loop, normalized aiming vectors, sine/cosine rotations for spread attacks, radial firing, wave/boss dispatch, rectangular hitbox intersections, collision responses and entity lifetimes. The generic archive/performance disclaimer paragraphs are removed; the source note identifies collaborative development. The gameplay poster and recording are unchanged.
+
+Claims follow `groupGame/groupGame/game.cpp` blob `4ead89c2c38eee1090d43687be9d1f9180e78697` and `game.h` blob `9356de0f64d345844c2f7f08e865e07348b07a8c` in `iankuys/Space-Hell`. Source facts and line references are retained in `outputs/space-hell-copy/source-facts.json`. This is a technical game/simulation case study; it makes no research-publication, scientific-novelty, performance-benchmark, fixed-step determinism or sole-authorship claim.
+
+All 22 unit/presentation tests, lint/build, 16 static-output tests, 43 HTTP/asset/range checks and 12 omitted-route HTTP 404 checks pass. Three targeted browser checks confirm the technical sections and retained gameplay poster, 390px reading layout, and dark mode without overflow or console errors. Screenshots/results are in `outputs/space-hell-copy/qa/`. The user's local page was refreshed; changes remain uncommitted.
+
+## LinkedIn ReAct architecture figures — December 1, 2026
+
+Ian rejected the sample-report thumbnail and requested technical graphs rendered with a scientific tool. The cover now uses a source-based Graphviz architecture figure showing the AdalFlow Agent/Runner action–observation loop, function tools, CDP browser environment, in-process WorkflowState and result assembly. A second figure shows the prompt-directed five-phase plan, exact function names, state access and recovery branches. The write-up explains ReAct-style control, context/data separation, CDP observations, result merging and fallback handling. The report is no longer a public figure.
+
+Source: `iankuys/linkedin_agent@b5e3196f805d7dc9ccda2e9734a9cfcb513bb78d`. Source methods and role prompts establish the depicted relationships; a dependency-free Python AST audit verifies all five phase functions and their presence in the tool registry. These figures describe the archived architecture. No live session, model call, candidate scores, benchmark or execution trace was generated.
+
+Editable DOT, a portable Graphviz rendering script, source hashes and mapping notes are tracked in `docs/figures/linkedin-agent/`. The native SVGs are framed at 5:4 with neutral ink/green accents; the cover uses shorter labels for catalogue readability, while the detailed figure retains function names. Original Graphviz PNG previews, the AST audit, source manifest and QA remain in `outputs/agent-architecture/` and `work/agent-architecture/`.
+
+Checks: 22 unit/presentation tests, lint, production build, 16 static-output tests, 44 HTTP/asset/range checks and 12 omitted-route HTTP 404 checks passed. Fourteen targeted browser checks cover both SVG viewers, the technical copy, three mats, dark mode, phone thumbnail/detail/viewers and the final cover-label refinement. No console errors were captured. The user's local agent page was refreshed; changes remain uncommitted.
