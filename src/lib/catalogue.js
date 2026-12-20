@@ -4,6 +4,11 @@ import {
   fieldNames,
   mediumNames,
 } from "../data/projects.js";
+
+export function thumbnailFor(project) {
+  return project.figures[project.thumbnailIndex ?? 0];
+}
+
 const values = (p, key) => [
   ...new Set(
     p

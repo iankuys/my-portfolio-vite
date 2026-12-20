@@ -91,6 +91,23 @@ export default function Project({ project }) {
             {block.body.map((text, i) => (
               <p key={i}>{text}</p>
             ))}
+            {block.figureIndex != null && (
+              <figure className="project-inline">
+                <button
+                  aria-label={`Enlarge figure ${block.figureIndex + 1} for ${block.title}`}
+                  onClick={() => setViewer(block.figureIndex)}
+                >
+                  <ProjectImage
+                    project={project}
+                    figure={project.figures[block.figureIndex]}
+                    loading="lazy"
+                  />
+                </button>
+                <figcaption>
+                  {project.figures[block.figureIndex].caption}
+                </figcaption>
+              </figure>
+            )}
           </section>
         ))}
         <div className="project-tools">

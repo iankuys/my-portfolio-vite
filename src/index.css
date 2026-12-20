@@ -661,7 +661,15 @@ button.text-button:hover {
   color: var(--muted);
   margin-bottom: 30px;
 }
-.project-cover > button {
+.project-inline {
+  margin-top: 24px;
+}
+.project-inline img {
+  width: 100%;
+  aspect-ratio: auto 5 / 4;
+}
+.project-cover > button,
+.project-inline > button {
   display: block;
   width: 100%;
   border: 1px solid var(--rule);
@@ -682,7 +690,8 @@ button.text-button:hover {
   object-fit: contain;
   background: var(--figure);
 }
-.project-cover figcaption {
+.project-cover figcaption,
+.project-inline figcaption {
   font: 0.8125rem/1.65 var(--ui);
   color: var(--muted);
   margin-top: 12px;

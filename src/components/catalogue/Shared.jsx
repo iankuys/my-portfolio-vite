@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { thumbnailFor } from "../../lib/catalogue.js";
 import { Link } from "../../lib/navigation.jsx";
 export function ProjectImage({
   project,
-  figure = project.figures[0],
+  figure = thumbnailFor(project),
   ...props
 }) {
   const [failed, setFailed] = useState(false);

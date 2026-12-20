@@ -45,6 +45,35 @@ test("Home retains eight unique selections including the six featured projects",
   assert.ok(html.includes(`data-preview-slug="${featuredSlugs[0]}"`));
 });
 
+test("Inflow keeps its inbox preview and leads the case study with two diagrams", () => {
+  const evidence = "/projects/evidence/inflow-";
+  const inbox = evidence + "inbox.webp";
+  const architecture = evidence + "architecture.svg";
+  const classification = evidence + "classification.svg";
+  for (const url of ["/", "/work", "/work?mat=fill"]) {
+    const html = render(url);
+    const row = html.match(/data-project-slug="inflow"[^]*?<\/li>/)?.[0];
+    assert.ok(row?.includes(`src="${inbox}"`), url);
+    assert.ok(!html.includes(architecture) && !html.includes(classification), url);
+    if (url !== "/") {
+      const preview = html.match(/data-preview-slug="inflow"[^]*?<\/aside>/)?.[0];
+      assert.ok(preview?.includes(`src="${inbox}"`), url);
+      assert.match(preview, /Original Inflow interface/);
+    }
+  }
+
+  const html = render("/work/inflow");
+  const cover = html.match(/<figure class="project-cover">[^]*?<\/figure>/)?.[0];
+  assert.ok(cover?.includes(`src="${architecture}"`));
+  const discussion = html.match(/<h2>Structured classification[^]*?<\/section>/)?.[0];
+  assert.ok(discussion?.includes(`src="${classification}"`));
+  const gallery = html.slice(html.indexOf('class="figure-grid"'));
+  assert.deepEqual(
+    [...gallery.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]),
+    [architecture, classification, inbox, evidence + "workspace.webp", evidence + "reply.webp"],
+  );
+});
+
 test("LinkedIn previews the ReAct loop and opens on the extraction sequence", () => {
   const overview = "/projects/evidence/linkedin-agent-control-loop.svg";
   const detail = "/projects/evidence/linkedin-agent-extraction.svg";

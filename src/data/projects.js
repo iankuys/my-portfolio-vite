@@ -75,30 +75,32 @@ export const projects = [
       },
       {
         "title": "Structured classification and custom groups",
+        "figureIndex": 1,
         "body": [
-          "The classification agent represents an email with typed subject, body, sender, recipient, and header fields. Its output includes a category, summary, intent, urgency, sentiment, phishing flag, suggested reply, confidence value, and optional group identifier. Separate personal and enterprise result lists allow the same message to be organized under different vocabularies.",
-          "Classification groups combine built-in categories with user-defined groups. This makes classification part of the application’s organization model: model output must map back to group records and interface state, rather than remain free-form text. Confidence values are returned metadata; the archived application does not establish their calibration."
+          "An invoice can be “Important” in a personal inbox and “Billing” in a company inbox. Inflow sends the message, a threat assessment and both sets of allowed tags to the classifier. A single JSON response returns separate lists of personal and enterprise labels.",
+          "Inflow checks each label against the built-in and custom tags for its group, discards unknown tags and resolves the matching group ID. A Pydantic model records the tag, summary, intent, urgency, sentiment, phishing flag, suggested reply and the model’s uncalibrated confidence score.",
+          "Users can enable automatic classification for incoming mail. For messages already in the inbox, a separate FastAPI endpoint starts a Temporal batch workflow and returns its ID."
         ]
       },
       {
         "title": "Conversation-aware reply drafting",
         "body": [
-          "The response path combines the current message, its classification, the requested tone, and user instructions with earlier conversation messages. Thread resolution prefers an available provider thread identifier or reply reference and otherwise derives a key from the subject and participants. The context manager keys conversations by user and thread, retains the last ten messages, and expires cached history after 24 hours.",
+          "When a user requests a draft, FastAPI loads the selected email and its primary classification. The reply generator combines these with the requested tone and instructions. A separate context-aware agent can also use earlier messages. It identifies a thread by provider ID or reply reference, falling back to the subject and participants. The context manager caches the last ten messages per user and thread for 24 hours.",
           "That context is an in-process cache, distinct from PostgreSQL email records. The response agent can fall back to a basic generation path if contextual generation fails. The inbox presents generated text as a draft for review, preserving the distinction between receiving a message, classifying it, proposing a reply, and sending one."
         ]
       },
       {
         "title": "Background workflows and dependencies",
         "body": [
-          "Temporal workflow definitions separate classification from request handling. The classification workflow starts activities in batches of five, applies timeouts and exponential-backoff policies with up to three activity attempts, saves successful classifications, and records failures individually. Bulk reclassification uses smaller batches when classification groups change; feedback workflows connect stored feedback to pattern and confidence updates.",
-          "A separate WorkflowExecutor orders declared steps by their dependencies and makes earlier outputs available to later steps. It records completed steps and the failing step when execution stops. Some generic scheduling and custom handlers remain simplified scaffolds, and the Temporal notification activity currently logs progress; these definitions describe the execution structure rather than a fully completed general automation platform."
+          "The Temporal workflow groups messages into batches of up to five. For each message it requests classification, then passes both label sets to a separate save activity. The workflow tracks errors by message ID. Bulk reclassification uses batches of three when groups change, and a feedback workflow connects stored corrections to pattern and confidence updates.",
+          "A separate WorkflowExecutor orders steps by their dependencies and makes earlier outputs available to later steps. If a step fails, the executor records where it stopped and which steps finished. Scheduling and custom handlers are partial implementations. The Temporal notification activity logs progress."
         ]
       },
       {
         "title": "Real-time interface and implementation evidence",
         "body": [
           "An authenticated WebSocket route connects inbox sessions to background email synchronization. The Next.js client handles new-email notifications, sync statistics, errors, and connection state, with bounded reconnect attempts and activity messages. This lets the interface react to work that completes after the original HTTP request.",
-          "The portfolio figures show the original inbox, message details, and reply controls using synthetic demo messages and prepared classification/reply data. They make the application’s state and interaction design inspectable alongside the backend and orchestration code."
+          "The diagrams follow the archived implementation. The screenshots show the original Next.js inbox, message details and reply controls with synthetic messages and prepared classifications and drafts."
         ]
       }
     ],
@@ -120,7 +122,18 @@ export const projects = [
       "Gmail API",
       "WebSockets"
     ],
+      thumbnailIndex: 2,
       figures: [
+        {
+          "src": "/projects/evidence/inflow-architecture.svg",
+          "alt": "FastAPI polls Gmail, stores new messages in PostgreSQL and sends WebSocket updates to the Next.js inbox. Optional classification uses the user’s groups. The reply generator combines the message and its label with tone and instructions.",
+          "caption": "New mail triggers a WebSocket update. Drafting starts when the reader requests a reply."
+        },
+        {
+          "src": "/projects/evidence/inflow-classification.svg",
+          "alt": "One model response contains personal and enterprise labels. The Temporal batch design groups up to five messages and allows three attempts per activity, with a 120-second classification timeout and a 30-second save timeout.",
+          "caption": "The batch design allows up to three attempts per activity. The retry delay starts at one second and doubles after each failure."
+        },
         {
           "src": "/projects/evidence/inflow-inbox.webp",
           "alt": "Inflow inbox with classification groups and a selected email.",
@@ -129,7 +142,7 @@ export const projects = [
         {
           "src": "/projects/evidence/inflow-workspace.webp",
           "alt": "Full-width Inflow inbox and message details.",
-          "caption": "Original Next.js workspace with local demonstration data; no real mailbox or model service connected."
+          "caption": "The original Next.js workspace running locally with sample messages and prepared classifications."
         },
         {
           "src": "/projects/evidence/inflow-reply.webp",

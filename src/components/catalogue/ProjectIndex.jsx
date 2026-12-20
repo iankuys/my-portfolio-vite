@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { thumbnailFor } from "../../lib/catalogue.js";
 import { Link } from "../../lib/navigation.jsx";
 import { ProjectImage } from "./Shared.jsx";
 
@@ -47,7 +48,6 @@ export default function ProjectIndex({
                         aria-hidden="true"
                       >
                         <ProjectImage
-                          key={project.figures[0].src}
                           project={project}
                           loading="lazy"
                           alt=""
@@ -80,14 +80,14 @@ export default function ProjectIndex({
             aria-label={`Open ${current.title}`}
             className="project-index__image"
           >
-            <ProjectImage key={current.figures[0].src} project={current} />
+            <ProjectImage key={current.slug} project={current} />
           </Link>
           <figcaption>
             <div className="project-index__caption-title" aria-live="polite">
               <span>{current.title}</span>
               <span>{current.year}</span>
             </div>
-            <p>{current.figures[0].caption}</p>
+            <p>{thumbnailFor(current).caption}</p>
           </figcaption>
         </figure>
       </aside>
