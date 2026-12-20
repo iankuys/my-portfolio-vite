@@ -45,6 +45,25 @@ test("Home retains eight unique selections including the six featured projects",
   assert.ok(html.includes(`data-preview-slug="${featuredSlugs[0]}"`));
 });
 
+test("LinkedIn previews the ReAct loop and opens on the extraction sequence", () => {
+  const overview = "/projects/evidence/linkedin-agent-control-loop.svg";
+  const detail = "/projects/evidence/linkedin-agent-extraction.svg";
+  for (const url of ["/", "/work", "/work?mat=fill"]) {
+    const html = render(url);
+    const row = html.match(/data-project-slug="linkedin-agent"[^]*?<\/li>/)?.[0];
+    assert.ok(row?.includes(`src="${overview}"`), url);
+    assert.ok(!html.includes(detail), url);
+  }
+  const html = render("/work/linkedin-agent");
+  const cover = html.match(/<figure class="project-cover">[^]*?<\/figure>/)?.[0];
+  assert.ok(cover?.includes(`src="${detail}"`));
+  const gallery = html.slice(html.indexOf('class="figure-grid"'));
+  assert.deepEqual(
+    [...gallery.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]),
+    [overview, detail],
+  );
+});
+
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" width="1280" height="1024" role="img" aria-labelledby="ttl desc">
+  <title id="ttl">Profile extraction within a ReAct step</title>
+  <desc id="desc">Schematic of extract_candidate_profiles when a search has returned candidates. The extractor reads the candidate list, visits each selected URL, writes the extracted records to WorkflowState and returns a summary to the agent. The lower panel lists selected fields on each path.</desc>
+  <defs>
+    <style>
+      text{font-family:"Times New Roman","Liberation Serif",serif;fill:#20221f;text-anchor:middle}
+      .actor{font-weight:bold;font-size:18px}
+      .msg{font-size:16px}
+      .kind{font-size:16px;font-style:italic}
+      .hi{fill:#8c3421}
+      .cap{font-size:17.4px;text-anchor:start}
+      .small text{font:14px Consolas,"Liberation Mono",monospace}
+      .line{stroke:#222521;fill:none;stroke-width:1.2}
+      .call{stroke:#252722;fill:none;stroke-width:1.25;marker-end:url(#forward)}
+      .return{stroke:#30332d;fill:none;stroke-dasharray:5 3;stroke-width:1.25;marker-end:url(#back)}
+      .result{stroke:#913722;fill:none;stroke-width:1.8;marker-end:url(#accent)}
+      .life{stroke:#747779;stroke-dasharray:3 4;stroke-width:.95;fill:none}
+    </style>
+    <marker id="forward" viewBox="0 0 10 10" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 1L9 5 0 9Z" fill="#252722"/></marker>
+    <marker id="back" viewBox="0 0 10 10" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 1L9 5 0 9" fill="none" stroke="#252722" stroke-width="1.2"/></marker>
+    <marker id="accent" viewBox="0 0 10 10" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 1L9 5 0 9Z" fill="#913722"/></marker>
+  </defs>
+  <rect width="640" height="512" fill="#fff"/>
+  <!-- Lifelines, in call order. The distance between messages has no time scale. -->
+  <g class="actor">
+    <text x="78" y="41">ReAct agent</text>
+    <text x="231" y="41">Extractor</text>
+    <text x="394" y="41">Chrome</text>
+    <text x="555" y="41">WorkflowState</text>
+  </g>
+  <path class="line" d="M25 50H131 M178 50H284 M341 50H447 M489 50H621"/>
+  <path class="life" d="M78 51V319 M231 51V319 M394 51V78 M394 136V151 M394 244V249 M394 276V319 M555 51V319"/>
+  <g fill="#eeede9" stroke="#2b2b29" stroke-width="1.1">
+    <rect x="73" y="64" width="10" height="245"/>
+    <rect x="226" y="83" width="10" height="212"/>
+    <rect x="550" y="108" width="10" height="26"/>
+  </g>
+  <path class="call" d="M83 83H225"/>
+  <text class="msg" x="154" y="75">Extract profiles <tspan font-style="italic">a</tspan><tspan font-size="12" dy="4" font-style="italic">t</tspan></text>
+  <path class="call" d="M236 108H549"/>
+  <text class="msg" x="393" y="101">Read search results</text>
+  <path class="return" d="M550 134H237"/>
+  <text class="msg" x="393" y="127">Candidate list</text>
+  <g>
+    <path d="M137 151H490V244H137Z" fill="#f6f5f1" stroke="#92918b" stroke-width="1"/>
+    <path d="M226 151H236V244H226Z" fill="#ecebe6"/>
+    <path d="M226 151V244 M236 151V244" class="line"/>
+    <path class="life" d="M394 175V195M394 225V244"/>
+    <path d="M137 151H192V166L184 174H137Z" fill="#e2e0d9" stroke="#92918b" stroke-width=".9"/>
+    <text x="164" y="167" style="font-size:15px;font-weight:bold">loop</text>
+    <text x="349" y="168" class="kind">for each selected URL</text>
+    <rect x="389" y="196" width="10" height="29" fill="#fff" stroke="#2b2b29" stroke-width="1.1"/>
+    <text class="msg" x="312" y="189">Navigate via CDP</text>
+    <path class="call" d="M236 196H388"/>
+    <text class="msg" x="312" y="218">DOM fields</text>
+    <path class="return" d="M389 225H237"/>
+  </g>
+  <g>
+    <rect x="550" y="269" width="10" height="18" fill="#f9e8e1" stroke="#913722" stroke-width="1.1"/>
+    <text class="msg hi" x="393" y="263">Store full profile records</text>
+    <path class="result" d="M236 270H549"/>
+    <text class="msg hi" x="154" y="287">Observation <tspan font-style="italic">o</tspan><tspan font-style="italic" font-size="12" dy="4">t</tspan></text>
+    <path class="result" stroke-dasharray="5 3" d="M226 295H84"/>
+  </g>
+  <!-- Selected fields from the successful extraction path. -->
+  <path class="line" d="M25 326H615 M25 428H615"/>
+  <text class="actor" x="170" y="349">Returned to the agent</text>
+  <text class="actor" x="470" y="349">Retained per profile</text>
+  <path d="M25 358H310 M330 358H615" stroke="#6b6860" stroke-width=".8"/>
+  <g class="small">
+    <text x="170" y="377">extracted_count</text>
+    <text x="170" y="397">failed_count</text>
+    <text x="170" y="417">success_rate</text>
+    <text x="470" y="377">candidate_info</text>
+    <text x="470" y="397">profile_data</text>
+    <text x="470" y="417">extraction_timestamp</text>
+  </g>
+  <text class="cap" x="25" y="457"><tspan font-weight="bold">Fig. 2.</tspan><tspan font-style="italic">  Profile extraction in one ReAct step.</tspan>  The agent receives a summary after</text>
+  <text class="cap" x="25" y="480">the batch completes. The table shows selected fields from each output.</text>
+</svg>

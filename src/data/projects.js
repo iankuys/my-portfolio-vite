@@ -168,14 +168,14 @@ export const projects = [
         "title": "Separating control feedback from working data",
         "body": [
           "Full strategies, search results, extracted profiles, evaluations, and message drafts remain in a shared in-process WorkflowState. Phase tools generally return compact status, count, and sufficiency summaries to the controller. This avoids repeatedly passing the complete candidate dataset through tool responses while keeping the data available to subsequent Python operations.",
-          "State also records workflow metadata, phase history, and counts. LinkedInWorkflowManager reads these records and merges extraction and evaluation data into structured output. The state object coordinates phases within one running process; JSON and report export provide saved results separately from that working state."
+          "A single call to extract_candidate_profiles can cover a batch of URLs. The extractor reads the search results from WorkflowState, visits each selected profile in Chrome and writes the collected records back to memory. The runner receives a summary with extracted and failed counts. The evaluation tool can then read the profiles directly, without asking the model to reproduce them."
         ]
       },
       {
         "title": "Recovery and result assembly",
         "body": [
           "When evaluation produces too few candidates above the threshold, the prompt recommends using the backup pool, expanding the search, or adjusting the threshold. The manager also contains direct-execution fallbacks and can attempt to recover records from tool-step history, the final response, or a targeted profile-extraction retry. Output reconstruction is handled separately from the agent loop so that a controller’s final text is only one possible source of results.",
-          "The source-based Graphviz figures trace these interfaces: model actions and tool observations, browser commands and DOM data, full records in shared state, and structured result assembly. Together they show the central architectural choice: let the model coordinate a bounded workflow while specialized Python components own data processing and export."
+          "WorkflowState also records phase history and counts. LinkedInWorkflowManager merges extraction and evaluation records into structured output. The state object lasts for one process. JSON exports and reports preserve the results after the process ends."
         ]
       }
     ],
@@ -187,17 +187,18 @@ export const projects = [
       "CDP",
       "WebSockets"
     ],
-      yearNote: "Architecture reconstructed from the archived implementation. Figures describe control and data flow; they are not a live execution trace or a hiring-quality benchmark.",
+      yearNote: "Both diagrams follow the archived Python implementation. The sequence shows the order of calls during profile extraction. Vertical spacing does not represent elapsed time.",
+      coverIndex: 1,
       figures: [
         {
-          "src": "/projects/evidence/linkedin-agent-architecture.svg",
-          "alt": "Graphviz architecture showing the ReAct action–observation loop between AdalFlow Agent/Runner and function tools, with a CDP browser environment, in-process WorkflowState, and result assembly.",
-          "caption": "ReAct control and data flow, rendered with Graphviz from the archived Python architecture. Tool observations return to the controller; full records remain in WorkflowState."
+          "src": "/projects/evidence/linkedin-agent-control-loop.svg",
+          "alt": "The AdalFlow agent calls Python tools and receives observations. Browser tools exchange CDP commands and DOM fields with Chrome. WorkflowState holds strategies, matches, profiles, scores and drafts for export.",
+          "caption": "Each observation informs the agent’s next tool choice, from searching for profiles to drafting outreach."
         },
         {
-          "src": "/projects/evidence/linkedin-agent-workflow.svg",
-          "alt": "Source-based Graphviz workflow showing strategy, search, extraction, evaluation, and outreach tools, shared state, and prompted recovery paths.",
-          "caption": "Prompt-directed phase order and recovery branches, using the implementation’s function names. Static architecture view; no run-specific timings or outcomes are implied."
+          "src": "/projects/evidence/linkedin-agent-extraction.svg",
+          "alt": "The extractor reads candidates from WorkflowState, visits each selected URL in Chrome and stores the profiles. The agent receives counts and a success rate. Each stored record includes candidate information, profile data and an extraction timestamp.",
+          "caption": "One tool call can process a batch of URLs. The next tool reads the stored profiles directly from WorkflowState."
         },
       ],
     },

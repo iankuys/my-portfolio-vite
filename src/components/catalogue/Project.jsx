@@ -8,6 +8,8 @@ export default function Project({ project }) {
   const [viewer, setViewer] = useState(null);
   const { navigate } = useNavigation();
   const index = projects.findIndex((p) => p.slug === project.slug);
+  const coverIndex = project.coverIndex ?? 0;
+  const cover = project.figures[coverIndex];
   const back = () => {
     const s = window.history.state;
     navigate(s?.returnTo || "/work", { scroll: s?.returnScroll || 0 });
@@ -41,39 +43,42 @@ export default function Project({ project }) {
       </dl>
       <p className="project-context mono">{project.context}</p>
       <figure className="project-cover">
-        {project.figures[0].video ? (
+        {cover.video ? (
           <video
             controls
             preload="none"
-            poster={project.figures[0].src}
+            poster={cover.src}
             aria-label={`${project.title} original recording`}
           >
-            <source src={project.figures[0].video} type="video/mp4" />
+            <source src={cover.video} type="video/mp4" />
           </video>
         ) : (
-          <button aria-label="Enlarge cover image" onClick={() => setViewer(0)}>
-            <ProjectImage project={project} />
+          <button
+            aria-label="Enlarge cover image"
+            onClick={() => setViewer(coverIndex)}
+          >
+            <ProjectImage project={project} figure={cover} />
           </button>
         )}
         <figcaption>
-          {project.figures[0].caption}
-          {project.figures[0].video && (
+          {cover.caption}
+          {cover.video && (
             <button
               className="text-button cover-still"
               aria-label="Enlarge cover image"
-              onClick={() => setViewer(0)}
+              onClick={() => setViewer(coverIndex)}
             >
               Enlarge still image
             </button>
           )}
         </figcaption>
       </figure>
-      {project.figures[0].animation && (
+      {cover.animation && (
         <details className="recording animation-recording">
           <summary>View original demonstration</summary>
           <img
             loading="lazy"
-            src={project.figures[0].animation}
+            src={cover.animation}
             alt={`${project.title} original animated demonstration`}
           />
         </details>
@@ -129,7 +134,7 @@ export default function Project({ project }) {
                 <span className="mono">{String(i + 1).padStart(2, "0")}</span>
                 <span>
                   {f.caption}
-                  {i > 0 && f.video && (
+                  {i !== coverIndex && f.video && (
                     <>
                       {" "}
                       <a
