@@ -157,6 +157,38 @@ test("Thread Scheduling links the observed traces, trial results and dispatcher"
   assert.ok(!render("/work/converge").includes("scheduler-study.zip"));
 });
 
+test("Smart Curtains pairs the original team photo and camera frames with one replay plot and the CAD model", () => {
+  const photos = ["team", "frame-40", "frame-210", "frame-313"]
+    .map((name) => "/projects/evidence/curtains-" + name + ".png");
+  const plot = "/projects/evidence/curtains-landmarks.svg";
+  const cad = "/projects/evidence/curtains-poster.webp";
+  const work = render("/work?field=Embedded%20systems&medium=Hardware");
+  assert.deepEqual(entries(work), ["smart-curtains"]);
+  assert.ok(work.includes('src="' + plot + '"'));
+  assert.ok(photos.every((path) => !work.includes(path)));
+
+  const html = render("/work/smart-curtains");
+  const images = (markup) => [...markup.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  const cover = html.match(/<figure class="project-cover">([^]*?)<\/figure>/)?.[1];
+  assert.deepEqual(images(cover), photos);
+  assert.match(cover, /Figured out the camera/);
+  assert.match(cover, /got 5 fingers to work!!/);
+  const gallery = html.slice(html.indexOf('class="figure-grid"'));
+  assert.deepEqual(images(gallery), [...photos, plot, cad]);
+  const inline = [...html.matchAll(/<figure class="project-inline">[^]*?<img[^>]*src="([^"]+)"/g)];
+  assert.deepEqual(inline.map((m) => m[1]), [plot, cad]);
+  assert.doesNotMatch(html, /curtains-(control|reflection)\.svg/);
+  const motor = html.split("<section>").find((section) => section.includes("Moving the curtain"));
+  assert.ok(motor?.includes("View original CAD animation"));
+  assert.ok(motor.includes('src="/projects/cv-curtains/cv-curtains-2.gif"'));
+  assert.equal(html.match(/<details/g)?.length, 1);
+  assert.match(html, /324 of 331 frames/);
+  assert.match(html, /open decision in 181 frames/);
+  assert.match(html, /href="\/projects\/evidence\/curtains-study.zip" download/);
+  assert.ok(!html.includes("/projects/diagrams/smart-curtains.svg"));
+  assert.ok(!html.includes("/projects/cv-curtains/cv-curtains.gif"));
+});
+
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");

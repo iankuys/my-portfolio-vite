@@ -496,77 +496,105 @@ export const projects = [
     "SY-03",
     2022,
     "Computer Vision Smart Curtains",
-    "A Raspberry Pi curtain-control prototype combining MediaPipe hand landmarks, Flask web controls, GPIO motor actuation, and daily CronTab schedules.",
+    "We built a Raspberry Pi controller that opens the curtains when it sees five fingers. In a replay of our camera test, a mirror image of my open hand counted as four.",
     ["Computer vision", "Embedded systems"],
     ["Hardware", "Web"],
-    "UC Irvine project · 2022",
+    "Embedded vision · UC Irvine team project",
     [
       {
-        "title": "From camera input to a physical action",
-        "body": [
-          "Computer Vision Smart Curtains connects a camera, a browser interface, and scheduled commands to a motorized curtain on a Raspberry Pi. Developed collaboratively at UC Irvine in 2022, the project brings perception, web requests, operating-system scheduling, and GPIO control into one embedded application.",
-          "The camera supplies gesture input, the web page provides immediate open and close commands, and time forms configure recurring actions. Each input has a concrete implementation path to the motor, making the project an integration exercise across software and physical hardware."
-        ]
+        title: "Getting five fingers to count",
+        body: [
+          "The dots in the test shots are on the wrong side of my face. We’d flipped the image going into MediaPipe but drawn the landmarks on the original camera view. I removed that flip on May 10. That fixed the overlay. Would the controller still send the same command if the hand itself were mirrored?",
+          "Our controller uses 21 landmarks. For four fingers, it checks whether the fingertip sits above the joint two landmarks back. For the thumb, it checks whether the tip lies to the right of the next joint. That single horizontal comparison makes the count sensitive to a mirror image.",
+          "Five fingers tell the curtain to open. A closed fist tells it to close only after an open gesture. Other counts leave the state alone."
+        ],
+        figureIndex: 4,
       },
       {
-        "title": "Landmarks and explicit gesture rules",
-        "body": [
-          "OpenCV captures camera frames and converts them from BGR to RGB for MediaPipe Hands. A finger-position helper runs one-hand landmark detection, converts normalized landmark coordinates into image pixels, and returns landmark identifiers with their x and y positions.",
-          "Gesture decisions use coordinate comparisons over fingertip landmarks 4, 8, 12, 16, and 20. The thumb is counted as extended when its tip lies beyond the adjacent landmark horizontally; each other finger is counted when its tip is above the joint two landmarks earlier. Five extended fingers set the local gesture state to Play and request opening. A subsequent zero-finger detection changes that state to Pause and requests closing. MediaPipe supplies hand estimation; the application adds these gesture-to-action rules."
-        ]
+        title: "What changed in the replay",
+        body: [
+          "In a later replay of my recording, the archived detector found a hand in 324 of 331 frames. To isolate the counting rule, the replay script flips the detected coordinates horizontally and feeds both versions to the same controller.",
+          "In frame 40, the reflection moved my thumb tip from the right side of its joint to the left. The count dropped from five to four, and the open request disappeared. Across the recording, reflection changed the open decision in 181 frames.",
+          "A second rule compares the thumb’s direction with a line across my palm, from the base of my little finger to the base of my index finger. Both directions reverse together. With that change, all 324 pairs gave the same count. That measures consistency on one clip. There were no independent labels to score accuracy."
+        ],
       },
       {
-        "title": "Camera and web execution",
-        "body": [
-          "The camera loop starts in a Python background thread before Flask begins serving requests. This lets continuous capture coexist with the browser controls. The page uses jQuery POST requests to the open and close endpoints, which call methods on the same curtain object used by the gesture loop.",
-          "Movement calls execute synchronously within their calling thread, so the camera loop waits during a gesture-triggered movement. Manual controls expose opening and closing through the same curtain object. These direct calls make the input-to-actuation path straightforward; coordination between concurrent motor requests remains an integration boundary."
-        ]
+        title: "Moving the curtain",
+        body: [
+          "I connected the motor routines to Flask, moved camera capture into a background thread and added a daily timer. The camera and web buttons call the same Python controller. The timer writes a cron entry that runs a separate script on the Pi.",
+          "Replaying a held pose exposed a timing detail. Each of the first 93 frames requested opening because the code checks for five fingers on every pass. The replay logged each call and returned immediately. On the Pi, the camera loop waits for the motor routine to finish, so those 93 requests don’t tell us how many times the curtain moved.",
+          "A test with simulated limit switches revealed a difference between the motor routines. The shared controller requested 250 Hz. The scheduled scripts requested 500 Hz at the same 25% duty cycle and reversed the direction bits. I’d route all three inputs through the same driver so each command has one definition."
+        ],
+        figureIndex: 5,
       },
-      {
-        "title": "Motor control and daily scheduling",
-        "body": [
-          "The curtain class sets motor-direction outputs on BCM pins 23 and 24 and drives an enable pin with pulse-width modulation. Its open and close routines apply opposite output states and repeatedly sample two limit-switch inputs. The switch conditions govern how long each movement loop continues.",
-          "For scheduled control, Flask splits the submitted time into hour and minute values. Python CronTab adds a daily entry for the Pi user that launches a separate opening or closing script. Scheduling therefore runs through independent processes rather than the live Flask object. The archived scripts use different motor-direction polarity settings from the main application, which is relevant when reproducing the hardware setup."
-        ]
-      },
-      {
-        "title": "My contribution and original evidence",
-        "body": [
-          "I integrated the motor-control routines with the Flask application, implemented the CronTab path and its standalone action scripts, and moved camera capture into a background thread. These contributions are visible in the project’s May 2022 commit history; the hardware and interface were collaborative work.",
-          "The portfolio recording preserves the original interface and device demonstration, showing the connection between the web controls, camera-based interaction, and physical prototype. The project’s technical substance is the integration of landmark-based perception, concurrent application tasks, operating-system schedules, and GPIO actuation."
-        ]
-      }
     ],
-    [
-      "Camera & web input",
-      "Direct motor methods",
-      "Daily cron scripts",
-      "GPIO hardware"
-    ],
+    ["Hand landmarks", "Gesture state", "Motor commands", "Limit switches"],
     {
-      tech: [
-      "Python",
-      "Flask",
-      "OpenCV",
-      "MediaPipe Hands",
-      "Raspberry Pi",
-      "RPi.GPIO",
-      "Python CronTab"
-    ],
-      yearNote:
-        "UC Irvine project, March–June 2022, as documented in the original portfolio.",
-      figures: [
+      tech: ["Python", "MediaPipe Hands", "OpenCV", "Flask", "Raspberry Pi", "RPi.GPIO", "CronTab"],
+      yearNote: "UC Irvine, March–June 2022. The gesture replay and motor simulations are later tests of the archived code.",
+      sources: [
         {
-          src: "/projects/evidence/curtains-poster.webp",
-          alt: "Original smart-curtain interface and hardware demonstration.",
-          caption:
-            "Original project demonstration of the web interface and curtain hardware.",
-          animation: "/projects/cv-curtains/cv-curtains-2.gif",
+          label: "Team camera test · May 4, 2022",
+          url: "https://github.com/iankuys/cv_automated_curtains/commit/1f07d34a13b841e76567b8559a724f8c9dbf460c",
+          public: true,
         },
         {
-          src: "/projects/diagrams/smart-curtains.svg",
-          alt: "Conceptual schematic of camera, web, and scheduled curtain-control inputs.",
-          caption: "Conceptual control schematic. Camera and web inputs use direct motor methods; scheduled actions run as separate cron scripts.",
+          label: "Five-finger gesture · May 7, 2022",
+          url: "https://github.com/iankuys/cv_automated_curtains/commit/014987c4e1f2615daf9d493fe14e439a096f8e02",
+          public: true,
+        },
+        {
+          label: "Camera orientation fix · May 10, 2022",
+          url: "https://github.com/iankuys/cv_automated_curtains/commit/4a1745cdc3397e2cb41ebd251dd145b37f00f516",
+          public: true,
+        },
+        {
+          label: "Archived controller on GitHub",
+          url: "https://github.com/iankuys/cv_automated_curtains/tree/00d1affabde50b96d0582cc81353324abf1d830d",
+          public: true,
+        },
+      ],
+      downloads: [
+        {
+          label: "Hand landmarks, replay scripts and simulated motor tests (ZIP)",
+          url: "/projects/evidence/curtains-study.zip",
+        },
+      ],
+      thumbnailIndex: 4,
+      coverStrip: [1, 2, 3],
+      coverCaption: "“Figured out the camera” was the commit message for our team photo on May 4, 2022. Three days later, mine read “got 5 fingers to work!!”",
+      figures: [
+        {
+          src: "/projects/evidence/curtains-team.png",
+          alt: "Five teammates crowd around the camera as one holds a hand up to the lens.",
+          caption: "Our team’s camera test at UC Irvine, May 4, 2022.",
+        },
+        {
+          src: "/projects/evidence/curtains-frame-40.png",
+          alt: "An open hand with the tracking overlay on the other side of the camera frame.",
+          caption: "Frame 40 · Five fingers extended",
+        },
+        {
+          src: "/projects/evidence/curtains-frame-210.png",
+          alt: "Three fingers raised beside the mirrored hand landmarks.",
+          caption: "Frame 210 · Three fingers extended",
+        },
+        {
+          src: "/projects/evidence/curtains-frame-313.png",
+          alt: "One index finger raised beside the mirrored hand landmarks.",
+          caption: "Frame 313 · One finger extended",
+        },
+        {
+          src: "/projects/evidence/curtains-landmarks.svg",
+          alt: "Landmarks from frames 40, 210 and 313 show five, three and one extended fingers. The count drops in steps across 331 frames with seven missing detections.",
+          caption: "Hand positions and finger counts from my camera test. The dots mark the three frames shown above.",
+        },
+        {
+          src: "/projects/evidence/curtains-poster.webp",
+          alt: "Exploded CAD assembly of the drive belt, pulleys, sliding ring, rod and mounting plate.",
+          caption: "Our team’s CAD model shows how the belt pulls a sliding ring along the curtain rod.",
+          animation: "/projects/cv-curtains/cv-curtains-2.gif",
+          animationLabel: "View original CAD animation",
         },
       ],
     },

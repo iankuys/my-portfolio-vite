@@ -4,6 +4,17 @@ import { Link } from "../../lib/navigation.jsx";
 import { useNavigation } from "../../lib/navigation-context.js";
 import { ProjectImage } from "./Shared.jsx";
 import Lightbox from "./Lightbox.jsx";
+
+function FigureAnimation({ figure }) {
+  if (!figure.animation) return null;
+  return (
+    <details className="recording animation-recording">
+      <summary>{figure.animationLabel ?? "View original demonstration"}</summary>
+      <img loading="lazy" src={figure.animation} alt={figure.alt} />
+    </details>
+  );
+}
+
 export default function Project({ project }) {
   const [viewer, setViewer] = useState(null);
   const { navigate } = useNavigation();
@@ -43,7 +54,23 @@ export default function Project({ project }) {
       </dl>
       <p className="project-context mono">{project.context}</p>
       <figure className="project-cover">
-        {cover.video ? (
+        {project.coverStrip ? (
+          <div className="cover-strip">
+            {[coverIndex, ...project.coverStrip].map((i) => (
+              <button
+                key={project.figures[i].src}
+                aria-label={
+                  i === coverIndex
+                    ? "Enlarge cover image"
+                    : `Enlarge ${project.figures[i].caption}`
+                }
+                onClick={() => setViewer(i)}
+              >
+                <ProjectImage project={project} figure={project.figures[i]} />
+              </button>
+            ))}
+          </div>
+        ) : cover.video ? (
           <video
             controls
             preload="none"
@@ -61,7 +88,7 @@ export default function Project({ project }) {
           </button>
         )}
         <figcaption>
-          {cover.caption}
+          {project.coverCaption ?? cover.caption}
           {cover.video && (
             <button
               className="text-button cover-still"
@@ -73,16 +100,7 @@ export default function Project({ project }) {
           )}
         </figcaption>
       </figure>
-      {cover.animation && (
-        <details className="recording animation-recording">
-          <summary>View original demonstration</summary>
-          <img
-            loading="lazy"
-            src={cover.animation}
-            alt={`${project.title} original animated demonstration`}
-          />
-        </details>
-      )}
+      <FigureAnimation figure={cover} />
       <article className="project-reading">
         <p className="project-lead">{project.summary}</p>
         {project.blocks.map((block) => (
@@ -105,6 +123,7 @@ export default function Project({ project }) {
                 </button>
                 <figcaption>
                   {project.figures[block.figureIndex].caption}
+                  <FigureAnimation figure={project.figures[block.figureIndex]} />
                 </figcaption>
               </figure>
             )}
@@ -143,7 +162,10 @@ export default function Project({ project }) {
           Figures{" "}
           <span className="mono secondary">{project.figures.length}</span>
         </h2>
-        <div className="figure-grid">
+        <div
+          className="figure-grid"
+          data-compact={project.coverStrip ? true : undefined}
+        >
           {project.figures.map((f, i) => (
             <figure key={f.src}>
               <button
