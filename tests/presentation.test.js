@@ -121,6 +121,26 @@ test("ML previews the tweet data and separates BERT inputs from email tree resul
   );
 });
 
+test("Converge previews the real inbox and opens the schema and draft policy in order", () => {
+  const files = ["architecture.svg", "rules.svg", "messages.jpg"]
+    .map((name) => "/projects/evidence/converge-" + name);
+  for (const url of ["/work", "/work?field=Agents&medium=Experiment&mat=fill"]) {
+    const row = render(url).match(/data-project-slug="converge"[^]*?<\/li>/)?.[0];
+    assert.ok(row?.includes(`src="${files[2]}"`), url);
+  }
+  const html = render("/work/converge");
+  const cover = html.match(/<figure class="project-cover">[^]*?<\/figure>/)?.[0];
+  assert.ok(cover?.includes(`src="${files[0]}"`));
+  const discussion = html.split("<section>").find((s) => s.includes('class="project-inline"'));
+  assert.ok(discussion?.includes(`src="${files[1]}"`));
+  assert.match(discussion, /4,096 synthetic/);
+  const gallery = html.slice(html.indexOf('class="figure-grid"'));
+  assert.deepEqual(
+    [...gallery.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]),
+    files,
+  );
+});
+
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");

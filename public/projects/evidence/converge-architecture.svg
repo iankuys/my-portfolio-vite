@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 576" width="1440" height="1152" role="img" aria-labelledby="title desc">
+  <title id="title">Converge · Message normalization and processing order</title>
+  <desc id="desc">Slack fixtures produce a UnifiedMessage. The WhatsApp text webhook maps to the same schema but omits a required classification field. For a received record the processor classifies, broadcasts a new_message event and then tests whether to request a draft.</desc>
+  <defs>
+    <style>
+      text{font-family:"Times New Roman","Liberation Serif",serif;fill:#192e40;font-size:18px}
+      .section{font-size:22px;font-weight:bold}
+      .head{font-weight:bold;font-size:20px}
+      .note{fill:#3e5261;font-size:17px}
+      .blue{fill:#235d86}
+      .rust{fill:#974920}
+      .center{text-anchor:middle}
+      .rule{fill:none;stroke:#90a1ac;stroke-width:1}
+      .fine{fill:none;stroke:#bfd0d8;stroke-width:.85}
+      .pen{stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;fill:none}
+      .flow{fill:none;stroke:#345975;stroke-width:1.65;marker-end:url(#tip)}
+      .draft{fill:none;stroke:#ac572c;stroke-width:1.7;stroke-dasharray:6 4;marker-end:url(#open)}
+    </style>
+    <marker id="tip" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0 1L10 5 0 9Z" fill="#345975"/></marker>
+    <marker id="open" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L10 6 1 11" stroke="#ac572c" stroke-width="1.7" fill="none"/></marker>
+  </defs>
+  <rect width="720" height="576" fill="white"/>
+  <text class="section" x="28" y="36">(a) Two adapters, one message schema</text>
+  <path class="rule" d="M397 29H692"/>
+
+  <g transform="translate(28 76)" class="pen" stroke="#32668d">
+    <path d="M23 17H69Q75 17 75 23V50Q75 56 69 56H64V66L51 56H23Q17 56 17 50V23Q17 17 23 17Z" fill="#c5dfef"/>
+    <path d="M6 0H52Q58 0 58 6V33Q58 39 52 39H25L12 49V39H6Q0 39 0 33V6Q0 0 6 0Z" fill="#f2f8fc"/>
+    <path d="M17 10L13 29M25 10L21 29M10 16H29M9 23H28" stroke-width="2.1"/>
+    <path d="M36 16H49M36 23H45M34 47H63" stroke-width="2.4" stroke="#709abb"/>
+  </g>
+  <text x="119" y="86" class="head blue">Slack</text>
+  <text x="119" y="111">Mock channel posts</text>
+  <text x="119" y="135" class="note">Channel, workspace</text>
+  <g transform="translate(32 178)" class="pen" stroke="#93542d">
+    <rect x="7" width="44" height="76" rx="7" fill="#fbefe1"/>
+    <path d="M20 6H38M23 69H35" stroke-width="2"/>
+    <path d="M22 17H65Q70 17 70 22V43Q70 48 65 48H42L29 57V48H22Q17 48 17 43V22Q17 17 22 17Z" fill="#f8dcc0"/>
+    <path d="M26 27H60M26 33H54M26 39H45" stroke-width="2.1" stroke="#b87944"/>
+  </g>
+  <text x="119" y="194" class="head rust">WhatsApp</text>
+  <text x="119" y="219">Text webhook</text>
+  <text x="119" y="243" class="note">Phone, message ID</text>
+  <path class="flow" d="M276 107H362"/>
+  <text x="318" y="96" font-style="italic" class="center blue">Fetch</text>
+  <path class="draft" d="M276 215H362"/>
+  <text x="318" y="204" font-style="italic" class="center rust">Map</text>
+
+  <g transform="translate(370 55)">
+    <rect width="321" height="216" rx="2" fill="#fcfdfd" stroke="#527289" stroke-width="1.3"/>
+    <path d="M1 1H320V40H1Z" fill="#e4eef4"/>
+    <text x="160" y="27" class="head center">UnifiedMessage</text>
+    <path d="M0 40H321" class="rule"/>
+    <path d="M0 80H321M0 120H321M0 160H321M84 40V216" class="fine"/>
+    <text x="12" y="66" font-weight="bold">Source</text><text x="97" y="66">platform, external ID</text>
+    <text x="12" y="106" font-weight="bold">Body</text><text x="97" y="106">sender, content, sent time</text>
+    <text x="12" y="146" font-weight="bold">State</text><text x="97" y="146">status, classification, tags</text>
+    <text x="12" y="194" font-weight="bold">Context</text>
+    <text x="97" y="183">Channel, workspace</text>
+    <text x="97" y="204" class="note">and raw provider fields</text>
+  </g>
+
+  <text class="section" x="28" y="312">(b) Processing a received message</text>
+  <path class="rule" d="M351 305H692"/>
+  <g transform="translate(68 335)" stroke="#32668d" class="pen">
+    <path d="M0 13L14 1H73V26H14Z" fill="#d6e8f5"/>
+    <path d="M9 32L23 20H82V45H23Z" fill="#e1f0eb" stroke="#387262"/>
+    <path d="M18 51L32 39H91V64H32Z" fill="#fae8d4" stroke="#9e6030"/>
+    <circle cx="16" cy="12" r="3" fill="white"/>
+    <circle cx="25" cy="31" r="3" stroke="#387262" fill="white"/>
+    <circle cx="34" cy="51" r="3" stroke="#9e6030" fill="white"/>
+    <path d="M28 12H62M37 31H70M46 51H79" stroke="#587283" stroke-width="2"/>
+  </g>
+  <g transform="translate(313 335)" class="pen" stroke="#387161">
+    <rect width="94" height="62" rx="4" fill="#fff"/>
+    <path d="M1 13V4Q1 1 4 1H90Q93 1 93 4V13Z" fill="#d9ece4" stroke="none"/>
+    <path d="M0 14H94M28 14V62"/>
+    <path d="M8 23H19M8 31H16M8 39H21M8 47H17M8 55H19" stroke="#649d8c" stroke-width="2.4"/>
+    <path d="M37 24H84M37 32H71M37 47H79M37 54H66" stroke-width="2.6"/>
+    <circle cx="9" cy="7" r="1.1"/><circle cx="16" cy="7" r="1.1"/><circle cx="23" cy="7" r="1.1"/>
+    <circle cx="90" cy="17" r="8" fill="#bf6338" stroke="white" stroke-width="2.3"/>
+  </g>
+  <g transform="translate(559 335)" class="pen" stroke="#88532e">
+    <path d="M0 32H20M20 32V9H47M20 32V55H47"/>
+    <circle cx="20" cy="32" r="4" fill="#fff"/>
+    <path d="M46 1H87V29H46Z" fill="#f9e6cf"/>
+    <path d="M55 9H78M55 15H74M55 21H69" stroke-width="2"/>
+    <circle cx="57" cy="55" r="9" fill="#fff"/>
+    <path d="M53 55H61" stroke-width="2.5"/>
+  </g>
+  <path d="M177 369H293" class="flow"/>
+  <path d="M425 369H541" class="flow"/>
+  <text x="235" y="358" class="center blue" font-style="italic">Publish</text>
+  <text x="483" y="358" class="center blue" font-style="italic">On return</text>
+  <g class="center">
+    <text x="113" y="430" class="head">Classifier</text>
+    <text x="360" y="430" class="head">WebSocket event</text>
+    <text x="604" y="430" class="head">Draft policy</text>
+    <text x="113" y="455" class="note">Up to three labels</text>
+    <text x="360" y="455" class="note">Broadcast new_message</text>
+    <text x="604" y="455" class="note">Request or skip</text>
+  </g>
+  <path class="rule" d="M28 482H692"/>
+  <text x="28" y="514"><tspan font-weight="bold">Fig. 1.</tspan><tspan font-style="italic"> Converge message flow.</tspan> The processor publishes the inbox event before</text>
+  <text x="28" y="540">checking draft eligibility. The dashed arrow marks an incomplete field mapping.</text>
+</svg>

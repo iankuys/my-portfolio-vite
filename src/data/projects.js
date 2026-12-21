@@ -336,64 +336,71 @@ export const projects = [
     "AI-07",
     2025,
     "Converge",
-    "A unified messaging prototype with typed platform adapters, normalized message records, configurable AI classification, reply drafting, and a real-time inbox.",
+    "A unified inbox prototype that maps messages to a shared schema and uses platform-specific labels to decide when to draft a reply.",
     ["Agents", "Software"],
     ["Web", "Experiment"],
     "Messaging application · prototype",
     [
       {
-        "title": "A common representation for different platforms",
+        "title": "What survives normalization?",
         "body": [
-          "Converge explores how one inbox can represent messages whose original platforms have different identifiers, participants, threads, and capabilities. A typed UnifiedMessage separates shared content from platform-specific metadata. Common fields describe text and HTML, attachments, sender and recipients, timestamps, processing status, priority, sentiment, tags, and reply relationships.",
-          "PlatformMetadata retains the external message identifier together with optional thread, channel, and workspace identifiers and the original raw data. Normalization therefore gives the application a shared vocabulary without discarding the information needed to relate a record to its source platform."
+          "I designed a shared Pydantic model, UnifiedMessage, for an inbox that displays Slack, LinkedIn and WhatsApp conversations. Two adapters illustrate the design. A Slack post carries a channel and workspace, while a WhatsApp text arrives with a phone number and a provider message ID. Both map to the same sender, content and timestamp fields.",
+          "The adapter keeps the external ID, optional channel and workspace IDs, and raw payload in PlatformMetadata. That distinction matters when composing a reply. The Slack formatter adds an @mention and checks for a thread, while the WhatsApp formatter passes the text through unchanged.",
+          "The Slack adapter supplies five sample posts for development. The WhatsApp adapter maps incoming webhooks and returns an empty list when polled. In an isolated test, a sample text webhook failed validation because the converter omitted the required classification field."
         ]
       },
       {
-        "title": "Adapter contracts and integration boundaries",
+        "title": "Classification before drafting",
         "body": [
-          "BasePlatformAdapter defines asynchronous operations for authentication, fetching and sending messages, read state, conversation discovery, and user lookup, plus platform-specific reply formatting. Fetching returns normalized records, while sending accepts a common request and returns an external message identifier. A processor selects an adapter from a platform connection rather than embedding each provider’s behavior in the inbox.",
-          "The repository contains both development adapters and API-oriented integration code. MockAdapter supplies messages and simulated send operations; the selected Slack and WhatsApp development adapters extend that mock behavior. These implementations let the interface and processing pipeline be exercised independently of live provider credentials, while preserving the contract an actual integration must satisfy."
+          "The processor handles messages in the received state. It sends the text, subject, platform and a seven-label vocabulary to the classifier. The prompt requests a JSON response from GPT-3.5 Turbo with intent, priority, sentiment, confidence, labels and risk flags.",
+          "The classifier discards labels outside that platform’s vocabulary and keeps at most three. The processor writes them to the tags field, marks the message as classified and broadcasts a WebSocket event with a preview of up to 100 characters. It checks whether to request a draft after the broadcast returns."
         ]
       },
       {
-        "title": "Classification and reply preparation",
+        "title": "When does a message qualify for a draft?",
+        "figureIndex": 1,
         "body": [
-          "A universal classification request carries message content, subject, sender context, platform metadata, available labels, and confidence/label-count preferences. Platform-specific label profiles change the available vocabulary for work chat, business messages, or email. Classification returns intent, labels and scores, priority, sentiment, and handling flags in a common result shape.",
-          "The processing service skips records that are no longer in the received state, classifies new records, and publishes a classified-message update. Rule checks decide whether to request a draft—for example, a high-priority business message or a Slack direct message—and exclude messages flagged as spam or phishing. The response passes through the adapter’s formatting function before becoming a suggested reply."
+          "The processor skips messages flagged as spam or phishing. Otherwise, a high or urgent priority message qualifies if it carries a business, meeting, question or support tag. A separate Slack rule accepts any priority if the subject contains the uppercase string “DM”.",
+          "An offline test passed 4,096 synthetic inputs through the original decision function. Slack and WhatsApp each have seven labels, giving 64 possible sets of zero to three distinct tags per platform. The test paired each set with four priorities, two subject values and all four combinations of the risk flags.",
+          "For unflagged, high-priority messages with no subject, 38 of 64 Slack tag sets qualified, compared with 22 of 64 WhatsApp sets. Two Slack labels match the rule, while only one WhatsApp label does."
         ]
       },
       {
-        "title": "Background processing and live presentation",
+        "title": "From a decision to a draft",
         "body": [
-          "Background asyncio tasks poll adapters for new messages and inspect connection health. The WebSocket manager tracks connections, serializes message updates, and removes disconnected sockets. Its update payload exposes the normalized message identity, content preview, classification, priority, and processing state so the interface can respond to pipeline events.",
-          "The Next.js/TypeScript workspace combines platform panels, message filtering, a shared list, and selected-message details. Keeping the interface centered on the normalized record makes the same interaction pattern usable across different message sources. The captured screen runs this original interface with synthetic messages, classifications, and connection states."
-        ]
-      },
-      {
-        "title": "Prototype scope and engineering focus",
-        "body": [
-          "The substantive implementation is the boundary between platform adapters, typed message data, classification, draft preparation, and a unified interface. The processor still marks pathway routing and database persistence as unfinished integration steps; the repository also contains separate pathway schemas and execution scaffolding. Its current message-update method broadcasts across connected sessions, so connection grouping alone should not be interpreted as completed multi-user isolation.",
-          "Converge makes those integration boundaries visible: a common data model is useful only when provider-specific behavior, processing state, and user-facing actions remain connected. The prototype provides a concrete setting for inspecting that relationship and the work needed to turn an adapter abstraction into complete integrations."
+          "The Slack example puts “DM” in the channel field and leaves the subject empty. The rule checks the subject, so the example misses the direct-message shortcut. The processor also calls generate_reply, while the archived response agent exposes generate_response. That mismatch sends eligible messages to a fixed fallback response.",
+          "The original Next.js interface below uses synthetic conversations and connection states. The prototype broadcasts updates to connected sessions. Per-user delivery, database writes and workflow routing remain unfinished in this processing loop."
         ]
       }
     ],
     [
       "Platform adapters",
       "Common message model",
-      "Classification & routing",
-      "Unified inbox",
+      "Classification",
+      "Reply policy",
     ],
     {
       tech: [
-      "Python",
-      "FastAPI",
-      "Pydantic",
-      "asyncio",
-      "Next.js",
-      "TypeScript",
-      "WebSockets"
-    ],
+        "Python",
+        "FastAPI",
+        "Pydantic",
+        "asyncio",
+        "Next.js",
+        "TypeScript",
+        "WebSockets"
+      ],
+      thumbnailIndex: 2,
       figures: [
+        {
+          src: "/projects/evidence/converge-architecture.svg",
+          alt: "Slack fixtures and a WhatsApp text webhook target UnifiedMessage. The webhook mapping is incomplete. For valid records, the processor classifies, broadcasts an inbox event and checks draft eligibility.",
+          caption: "The adapters preserve provider IDs and conversation context while the inbox reads a common message format.",
+        },
+        {
+          src: "/projects/evidence/converge-rules.svg",
+          alt: "Without a risk flag or subject, the high and urgent priority rules accept 38 of 64 Slack tag sets and 22 of 64 WhatsApp sets. A Slack subject containing DM accepts all 64 at each priority. Either risk flag blocks every request.",
+          caption: "The test gave each combination equal weight and recorded whether the rule requested a draft. It ran without calling a model or sending messages.",
+        },
         {
           src: "/projects/evidence/converge-messages.jpg",
           alt: "Converge's unified message workspace with platform panels, a message list, and selected message details.",
