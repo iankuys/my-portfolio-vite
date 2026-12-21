@@ -73,6 +73,19 @@ The write-up now leads with deep learning for cardiac MRI, trained fully convolu
 
 Verification: the two still-cover assertions failed against the old video cover before the data change, then passed. All 22 unit/presentation tests, lint, build, 15 static-output tests, 40 HTTP/asset/range checks and 13 omitted-route HTTP 404 checks pass. Five additional browser checks confirm the still cover, enlargement, research headings, retained 3D gallery and 390px light/dark fit, with no console errors. Screenshots and results are in `outputs/pyseg-still/`. The preview remains running; no commit or push performed.
 
+## PySeg paired cover and editor comparison
+
+The catalogue still uses the original MRI image. The project cover pairs it with the original 3D viewer. The workspace, phase plot and linked recording come from the same KLAB frontend revision documented above. The feature recording remains a secondary gallery link.
+
+| Current asset | Source in the frontend’s public directory |
+| --- | --- |
+| `pyseg-edit-before.webp`, `pyseg-edit-after.webp` | Frames 21 and 164 (zero-based) of `ManualSegmentationDemo.gif` (Git blob `f2350335fa706faa9dce2f4fcaf205185f53228a`). Both are 960 × 538. The control shows the app’s right ventricular cross-sectional area rounded to whole square millimeters. The image viewer opens the full frame. |
+| `pyseg-features-poster.webp` | `FeatureDemo.gif` at 6.6 seconds, x=4, y=74, width=944, height=448. The pointer is clear of the 3D model. |
+| `pyseg-volume-phases.webp` | `FeatureDemo.gif` at 8.5 seconds, x=0, y=266, width=960, height=184. The full plot width includes the last data points. |
+| `pyseg-workspace.webp` | `AppDemo.png`, x=0, y=0, width=3440, height=1902. This omits the scrollbar and the edge of the next panel. |
+
+These five stills are lossless WebP encodings of the original pixels. The point-ordering bug is documented in frontend commit `0e8e7319e448cc15dc01228ea3e0b9ea6dfb6e22`. The task interval, mask coordinate conversion, mesh construction and volume calculation follow `TaskCard.vue`, `SliceCanvas.vue`, `SegmentationMesh.vue` and `src/utils.ts` at the archived revision.
+
 ## Online Poker restoration — December 1, 2026
 
 Ian requested restoring Online Poker with the networking and systems work foregrounded. The lead now identifies C, POSIX TCP sockets, a custom binary state protocol and a multithreaded server. The description follows actual source rather than the README's C++17/GTK 3 label: the Makefile compiles C11 with GCC, pthreads and GTK 2; client rendering uses Cairo.

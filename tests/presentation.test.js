@@ -189,6 +189,28 @@ test("Smart Curtains pairs the original team photo and camera frames with one re
   assert.ok(!html.includes("/projects/cv-curtains/cv-curtains.gif"));
 });
 
+test("PySeg keeps its MRI thumbnail and pairs the original slice with the 3D viewer inside the case study", () => {
+  const files = ["manual-poster", "ventricles", "edit-before", "edit-after", "workspace", "features-poster", "volume-phases"]
+    .map((name) => "/projects/evidence/pyseg-" + name + ".webp");
+  for (const url of ["/", "/work?field=Scientific%20software"]) {
+    const row = render(url).match(/data-project-slug="manual-segmentation"[^]*?<\/li>/)?.[0];
+    assert.ok(row?.includes(`src="${files[0]}"`), url);
+    assert.ok(!row.includes(files[1]));
+  }
+  const html = render("/work/manual-segmentation");
+  const images = (fragment) => [...fragment.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  const cover = html.match(/<figure class="project-cover">([^]*?)<\/figure>/)?.[1];
+  assert.deepEqual(images(cover), files.slice(0, 2));
+  const sections = html.split('<article class="project-reading">')[1].split("</article>")[0];
+  assert.deepEqual(images(sections), [files[2], files[4], files[6]]);
+  assert.match(sections, /aria-pressed="true">Before edit/);
+  assert.match(sections, /aria-pressed="false">After edit/);
+  assert.match(sections, /2,243 mm²/);
+  assert.match(sections, /1\.5 seconds/);
+  assert.deepEqual(images(html.slice(html.indexOf('class="figure-grid"'))), files);
+  assert.doesNotMatch(html, /pyseg-manual\.mp4|\/projects\/diagrams\//);
+});
+
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");

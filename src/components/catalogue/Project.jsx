@@ -15,12 +15,43 @@ function FigureAnimation({ figure }) {
   );
 }
 
+function FigureComparison({ project, comparison, onEnlarge }) {
+  const [selected, setSelected] = useState(comparison.indices[0]);
+  const figure = project.figures[selected];
+  return (
+    <figure className="project-inline figure-comparison">
+      <div className="figure-comparison__bar mono">
+        <div role="group" aria-label={comparison.label}>
+          {comparison.indices.map((index) => (
+            <button
+              key={index}
+              aria-pressed={selected === index}
+              onClick={() => setSelected(index)}
+            >
+              {project.figures[index].label}
+            </button>
+          ))}
+        </div>
+        <span aria-live="polite">{figure.readout}</span>
+      </div>
+      <button
+        aria-label={`Enlarge figure ${selected + 1}, ${figure.label}`}
+        onClick={() => onEnlarge(selected)}
+      >
+        <ProjectImage key={figure.src} project={project} figure={figure} loading="lazy" />
+      </button>
+      <figcaption>{comparison.caption}</figcaption>
+    </figure>
+  );
+}
+
 export default function Project({ project }) {
   const [viewer, setViewer] = useState(null);
   const { navigate } = useNavigation();
   const index = projects.findIndex((p) => p.slug === project.slug);
   const coverIndex = project.coverIndex ?? 0;
   const cover = project.figures[coverIndex];
+  const paired = project.coverStrip?.length === 1;
   const back = () => {
     const s = window.history.state;
     navigate(s?.returnTo || "/work", { scroll: s?.returnScroll || 0 });
@@ -55,7 +86,7 @@ export default function Project({ project }) {
       <p className="project-context mono">{project.context}</p>
       <figure className="project-cover">
         {project.coverStrip ? (
-          <div className="cover-strip">
+          <div className="cover-strip" data-pair={paired || undefined}>
             {[coverIndex, ...project.coverStrip].map((i) => (
               <button
                 key={project.figures[i].src}
@@ -109,6 +140,13 @@ export default function Project({ project }) {
             {block.body.map((text, i) => (
               <p key={i}>{text}</p>
             ))}
+            {block.comparison && (
+              <FigureComparison
+                project={project}
+                comparison={block.comparison}
+                onEnlarge={setViewer}
+              />
+            )}
             {block.figureIndex != null && (
               <figure className="project-inline">
                 <button
@@ -164,10 +202,11 @@ export default function Project({ project }) {
         </h2>
         <div
           className="figure-grid"
-          data-compact={project.coverStrip ? true : undefined}
+          data-compact={project.coverStrip && !paired ? true : undefined}
+          data-pair={paired || undefined}
         >
           {project.figures.map((f, i) => (
-            <figure key={f.src}>
+            <figure key={f.src} data-wide={f.wide}>
               <button
                 aria-label={"Enlarge figure " + (i + 1)}
                 onClick={() => setViewer(i)}

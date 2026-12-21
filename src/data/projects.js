@@ -605,114 +605,105 @@ export const projects = [
     "RS-01",
     2022,
     "PySeg",
-    "A deep-learning platform for cardiac MRI segmentation, contour refinement, ventricular measurements, and 3D visualization.",
-    [
-      "Computer vision",
-      "Scientific software"
-    ],
-    [
-      "Web",
-      "Data"
-    ],
-    "KLAB · deep learning for cardiac imaging",
+    "At UC Irvine’s KLAB, I built tools to review and edit the contours that PySeg’s neural networks predict for the left and right ventricles in cardiac MRI scans.",
+    ["Computer vision", "Scientific software"],
+    ["Web", "Data"],
+    "Kheradvar Research Group · UC Irvine",
     [
       {
-        "title": "Cardiac imaging workflow",
-        "body": [
-          "Cardiac MRI datasets contain image slices at multiple phases of the heartbeat. Analyzing ventricular function requires relating boundaries within a slice to anatomy across neighboring slices and changes across phases. Developed at KLAB, PySeg connects automatic left- and right-ventricular segmentation with visual inspection, manual correction, and measurements in one browser workspace.",
-          "The application preserves a dataset’s phase and slice organization as DICOM images move through upload, segmentation, and review. Researchers can select a phase, compare slices, pin images for inspection, and view ventricular contours over the original MRI. Predictions become working research data that can be checked and refined before interpreting the resulting measurements."
-        ]
+        title: "Editing a contour",
+        body: [
+          "Each cyan point in the MRI editor is a vertex. Dragging one moves two connected edges. A double-click on an edge inserts a point, and a double-click on a point removes it.",
+          "One bug I fixed could distort the outline when someone added a point. My code was comparing a vertex object with a numeric ID. Comparing the two IDs instead kept the points in order around the contour.",
+          "Switch between the original frames of slice 8 to see how moving the red outline changes the area of the right ventricle (RV).",
+        ],
+        comparison: {
+          indices: [2, 3],
+          label: "Compare the right ventricular contour on slice 8",
+          caption: "KLAB’s demo, slice 8. The area is rounded to the nearest square millimeter. Select the image for the full editor.",
+        },
       },
       {
-        "title": "Model inference and asynchronous processing",
-        "body": [
-          "The TensorFlow/Keras backend reconstructs fully convolutional networks and loads trained weights for ventricular contours. Its model path accepts 128 × 128 grayscale images, applies mean–variance normalization, and combines convolutional features at several resolutions with transposed-convolution upsampling and intermediate score-map fusion. A sigmoid output produces a per-pixel mask; inference processes slices in batches rather than making an independent model call for every image.",
-          "FastAPI exposes the application API, while Celery workers handle the longer segmentation work. Task records connect background jobs to pending, started, successful, and failed states in the interface. The frontend polls task progress and stops polling when a terminal state arrives, so the user can follow computation without keeping the model execution inside an interactive page request."
-        ]
+        title: "From a slice to a 3D view",
+        body: [
+          "A contour belongs to one slice at one phase of the heartbeat. The editor maps the points from the Fabric.js canvas back to mask coordinates before saving them. That keeps the outline aligned with the image when a researcher changes the display scale.",
+          "Researchers can pin slices to compare the outlines at different depths. For the selected phase, the team’s Three.js viewer places the points at their slice locations and builds a separate convex hull for each ventricle. This makes the shapes easy to rotate and inspect, though the hull bridges any inward curves.",
+        ],
+        figureIndex: 4,
       },
       {
-        "title": "Contours, measurements, and 3D geometry",
-        "body": [
-          "The Vue/TypeScript interface uses Fabric.js to draw ventricular boundaries as connected line segments with draggable vertices. Users can move points, insert or remove vertices, and pan or zoom the image. Canvas coordinates are transformed back into mask coordinates before updates enter Pinia state and are sent to the backend, keeping the displayed editing scale separate from the stored contour.",
-          "The analysis utilities compute polygon area with the shoelace formula and convert pixel area using DICOM pixel spacing. Ventricular volume is estimated between adjacent slices using their areas and physical separation, then plotted across cardiac phases. The team’s Three.js viewer places contour vertices at their slice locations and constructs separate convex ventricular geometries with ConvexGeometry; OrbitControls supports rotating the view. This is an interactive geometric view of the segmentation, whose convex construction is a useful boundary when interpreting anatomical shape."
-        ]
+        title: "Measuring volume across phases",
+        body: [
+          "PySeg calculates volume directly from the contours. It uses the shoelace formula to find each polygon’s area in pixels, then multiplies by the two DICOM pixel spacings to get square millimeters.",
+          "PySeg treats the space between neighboring slices as a truncated cone. The two areas and the distance between slices determine its volume. It sums those estimates for each ventricle and repeats the calculation across phases. The 3D display and the volume calculation use the same points, but the measurements never pass through the convex hull.",
+        ],
+        figureIndex: 6,
       },
       {
-        "title": "My contribution and research context",
-        "body": [
-          "Within the KLAB team, I developed MRI canvas overlays, mask-outline and manual contour-editing tools, and task-queue and progress interfaces. I also worked on Pinia state and backend task-response handling, connecting asynchronous segmentation jobs to the review workspace. My contribution centered on the research interface and application infrastructure within the lab’s broader model and visualization platform.",
-          "The result is a workflow in which model output, editable geometry, application state, and quantitative views remain connected. The figures preserve the team’s original application documentation and show how these parts come together during image review."
-        ]
-      }
+        title: "How a study reaches the editor",
+        body: [
+          "After a DICOM upload, Celery workers run the lab’s trained fully convolutional networks in batches. The TensorFlow models normalize 128 × 128 grayscale images by their mean and standard deviation. Transposed convolutions upsample the score maps, combining features at several resolutions before a sigmoid produces a per-pixel mask.",
+          "I worked on the mask outlines, MRI overlays and editing tools, as well as the task queue that connects background processing to the review workspace. I updated the FastAPI task responses and used Pinia to share progress across the Vue interface. Each active task card checks for an update every 1.5 seconds and stops on success, failure or removal from the page.",
+        ],
+      },
     ],
-    [
-      "DICOM upload",
-      "Neural-network segmentation",
-      "Contour refinement",
-      "Ventricular analysis & 3D"
-    ],
+    ["DICOM upload", "Neural-network segmentation", "Contour refinement", "Ventricular analysis & 3D"],
     {
-      "tech": [
-      "Python",
-      "TensorFlow",
-      "Keras",
-      "Vue",
-      "TypeScript",
-      "Pinia",
-      "Fabric.js",
-      "Three.js",
-      "FastAPI",
-      "Celery",
-      "PostgreSQL",
-      "RabbitMQ",
-      "AWS"
-    ],
-      "sources": [
-        {
-          "label": "KLAB-UCI organization",
-          "url": "https://github.com/KLAB-UCI",
-          "public": true
-        },
-        {
-          "label": "PySeg frontend",
-          "url": "https://github.com/KLAB-UCI/pyseg-frontend",
-          "public": false
-        },
-        {
-          "label": "PySeg backend",
-          "url": "https://github.com/KLAB-UCI/pyseg",
-          "public": false
-        }
+      tech: [
+        "Python", "TensorFlow", "Keras", "Vue", "TypeScript", "Pinia", "Fabric.js",
+        "Three.js", "FastAPI", "Celery", "PostgreSQL", "RabbitMQ", "AWS",
       ],
-      "yearNote": "KLAB collaborative research platform. The figures are the team’s original application documentation; platform repositories are currently private.",
-      "figures": [
+      sources: [
+        { label: "KLAB-UCI organization", url: "https://github.com/KLAB-UCI", public: true },
+        { label: "PySeg frontend", url: "https://github.com/KLAB-UCI/pyseg-frontend", public: false },
+        { label: "PySeg backend", url: "https://github.com/KLAB-UCI/pyseg", public: false },
+      ],
+      yearNote: "PySeg is a collaborative KLAB project. The lab developed the segmentation models and 3D viewer. All images and example measurements come from the team’s original application demos.",
+      coverStrip: [1],
+      coverCaption: "A single MRI slice and a 3D view across slices. Green marks the left ventricle and red marks the right.",
+      figures: [
         {
-          "src": "/projects/evidence/pyseg-manual-poster.webp",
-          "alt": "A cardiac MRI slice in PySeg with editable ventricular contours and vertex handles.",
-          "caption": "Cardiac MRI segmentation with editable ventricular contours in PySeg."
+          src: "/projects/evidence/pyseg-manual-poster.webp",
+          alt: "Cardiac MRI slice with cyan control points along the green and red ventricular contours.",
+          caption: "Editable ventricular contours on a cardiac MRI slice.",
         },
         {
-          "src": "/projects/evidence/pyseg-ventricles.webp",
-          "alt": "Red and green 3D ventricular geometry in the original PySeg viewer.",
-          "caption": "Left- and right-ventricular geometry in KLAB’s original PySeg workspace, cropped to the 3D viewer."
+          src: "/projects/evidence/pyseg-ventricles.webp",
+          alt: "The green left ventricle and red right ventricle in PySeg’s 3D viewer.",
+          caption: "The 3D viewer joins contours from multiple slices into two ventricular surfaces.",
         },
         {
-          "src": "/projects/evidence/pyseg-features-poster.webp",
-          "alt": "PySeg’s phase selector, ventricular 3D viewer, measurements, and MRI slice panels.",
-          "caption": "Original platform feature demonstration: reviewing phases, rotating the ventricular view, and inspecting measurement plots. Cropped below the application header.",
-          "video": "/projects/evidence/pyseg-platform-features.mp4"
+          src: "/projects/evidence/pyseg-edit-before.webp",
+          alt: "Before editing slice 8, the red contour has a small outward step on its left edge.",
+          caption: "Slice 8 before editing. The right ventricular area reads 2,243 mm².",
+          label: "Before edit",
+          readout: "RV area · 2,243 mm²",
         },
         {
-          "src": "/projects/evidence/pyseg-volume-phases.webp",
-          "alt": "Left- and right-ventricular volume curves across cardiac phases in the original PySeg demonstration.",
-          "caption": "Volume-over-phase chart excerpt from the original PySeg application demo. These are archived demonstration values."
+          src: "/projects/evidence/pyseg-edit-after.webp",
+          alt: "After editing slice 8, the red outline follows a narrower path. The green contour is unchanged.",
+          caption: "Slice 8 after editing. The right ventricular area reads 1,893 mm².",
+          label: "After edit",
+          readout: "RV area · 1,893 mm²",
         },
         {
-          "src": "/projects/evidence/pyseg-workspace.webp",
-          "alt": "The original KLAB PySeg workspace with phase controls, measurements, 3D ventricles, and pinned MRI slices.",
-          "caption": "KLAB’s PySeg workspace, combining MRI slice review, ventricular measurements, and 3D visualization."
-        }
-      ]
+          src: "/projects/evidence/pyseg-workspace.webp",
+          alt: "Five pinned MRI slices below ventricular measurements, phase controls and a 3D view.",
+          caption: "Five slices pinned for comparison at phase 1 in the PySeg workspace.",
+        },
+        {
+          src: "/projects/evidence/pyseg-features-poster.webp",
+          alt: "A rotated view of the red and green ventricular surfaces beside the phase selector in PySeg.",
+          caption: "Another angle in the 3D viewer from KLAB’s platform demo.",
+          video: "/projects/evidence/pyseg-platform-features.mp4",
+        },
+        {
+          src: "/projects/evidence/pyseg-volume-phases.webp",
+          alt: "A blue left ventricular volume curve and a pink right ventricular volume curve dip near the middle of the phase sequence and rise again.",
+          caption: "Volume by phase in the demo dataset. The chart uses blue for the left ventricle and pink for the right.",
+          wide: true,
+        },
+      ],
     },
   ),
   p(

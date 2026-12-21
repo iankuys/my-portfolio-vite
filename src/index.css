@@ -719,6 +719,48 @@ button.text-button:hover {
   max-height: none;
   object-fit: cover;
 }
+.project-cover .cover-strip[data-pair] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto;
+  aspect-ratio: auto;
+}
+.cover-strip[data-pair] button:first-child {
+  grid-area: auto;
+}
+.cover-strip[data-pair] button {
+  aspect-ratio: 1;
+}
+.figure-comparison__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.figure-comparison__bar [role="group"] {
+  display: flex;
+  gap: 18px;
+}
+.figure-comparison__bar button {
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+}
+.figure-comparison__bar button:hover {
+  color: var(--accent);
+}
+.figure-comparison__bar button[aria-pressed="true"] {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.figure-comparison > button img {
+  aspect-ratio: 960 / 460;
+  object-fit: cover;
+}
 .project-cover figcaption,
 .project-inline figcaption {
   font: 0.8125rem/1.65 var(--ui);
@@ -824,6 +866,15 @@ button.text-button:hover {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.figure-grid[data-pair] button {
+  aspect-ratio: auto;
+}
+.figure-grid[data-pair] button img {
+  height: auto;
+}
+.figure-grid [data-wide] {
+  grid-column: 1 / -1;
 }
 .figure-grid figcaption {
   display: flex;
@@ -1238,6 +1289,21 @@ button.text-button:hover {
   }
   .cover-strip button {
     aspect-ratio: 4 / 3;
+  }
+  /* Show the 400px MRI viewport at (26, 82) in each 960px editor frame.
+     Opening either still always shows the entire interface. */
+  .figure-comparison > button {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+  }
+  .figure-comparison > button img {
+    position: absolute;
+    top: -20.5%;
+    left: -6.5%;
+    width: 240%;
+    max-width: none;
+    aspect-ratio: auto;
   }
   .project-cover > video {
     max-height: 450px;
