@@ -7,19 +7,27 @@ export function ProjectImage({
   ...props
 }) {
   const [failed, setFailed] = useState(false);
-  return failed ? (
+  if (failed) return (
     <span className="image-fallback">
       {project.title}
       <small>Visual unavailable</small>
     </span>
-  ) : (
+  );
+  const image = (
     <img
       {...props}
+      data-full-frame={figure.fullFrame}
       src={figure.src}
       alt={figure.alt}
       onError={() => setFailed(true)}
     />
   );
+  return figure.mobileSrc ? (
+    <picture className="responsive-figure">
+      <source media="(max-width: 600px)" srcSet={figure.mobileSrc} />
+      {image}
+    </picture>
+  ) : image;
 }
 export function ProjectCard({ project, summary = false }) {
   return (

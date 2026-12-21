@@ -3,25 +3,20 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { projects, sections } from "../src/data/projects.js";
 import {
-  filterProjects,
-  parseWorkSearch,
-  workUrl,
+  workLinks,
+  workSection,
   parseRoute,
   selectProjects,
 } from "../src/lib/catalogue.js";
 
-const sample = [
-  { section: "AI", fields: ["Agents", "Software"], media: ["Web"] },
-  { section: "SY", fields: ["Concurrency", "Software"], media: ["Experiment"] },
-  { section: "AI", fields: ["Machine learning"], media: ["Experiment"] },
-];
-test("unknown filter values are discarded while recognized selections remain removable", () => {
-  const s = parseWorkSearch(
-    "?section=NOPE,AI&field=Ghost,Agents&medium=Unknown,Web",
-  );
-  assert.deepEqual(s.sections, ["AI"]);
-  assert.deepEqual(s.fields, ["Agents"]);
-  assert.deepEqual(s.media, ["Web"]);
+test("Work links select a single section and cover every project exactly once", () => {
+  assert.deepEqual(workLinks.map((link) => link.href), [
+    "/work", "/work?section=ai", "/work?section=systems",
+    "/work?section=research", "/work?section=applications",
+  ]);
+  for (const link of workLinks) assert.equal(workSection(link.href), link);
+  assert.deepEqual(workLinks.slice(1).flatMap((link) => link.projects), projects);
+  assert.equal(workSection("/work?section=unknown").href, "/work");
 });
 test("catalogue contains the curated CS/AI and research selection", () => {
   const retained = [
@@ -80,62 +75,6 @@ test("all local figure assets exist", () => {
         existsSync(new URL("../public" + f.src, import.meta.url)),
         `${p.slug}: ${f.src}`,
       );
-});
-test("no filters shows all projects", () =>
-  assert.equal(filterProjects(sample, parseWorkSearch("")).length, 3));
-test("filters OR within rows and AND across rows", () => {
-  assert.equal(
-    filterProjects(sample, { sections: ["AI", "SY"], fields: [], media: [] })
-      .length,
-    3,
-  );
-  assert.equal(
-    filterProjects(sample, {
-      sections: ["AI"],
-      fields: ["Software"],
-      media: [],
-    }).length,
-    1,
-  );
-  assert.equal(
-    filterProjects(sample, {
-      sections: [],
-      fields: ["Software", "Machine learning"],
-      media: ["Experiment"],
-    }).length,
-    2,
-  );
-});
-test("incompatible filters produce an empty collection", () =>
-  assert.equal(
-    filterProjects(sample, {
-      sections: ["SY"],
-      fields: ["Machine learning"],
-      media: [],
-    }).length,
-    0,
-  ));
-test("query parsing validates view, rows and mat and handles repeated or comma-separated values", () => {
-  const s = parseWorkSearch(
-    "?view=field&rows=medium&mat=fill&section=AI,SY&section=AI&field=Agents&medium=Web",
-  );
-  assert.deepEqual(s, {
-    view: "field",
-    rows: "medium",
-    mat: "fill",
-    sections: ["AI", "SY"],
-    fields: ["Agents"],
-    media: ["Web"],
-  });
-  assert.equal(parseWorkSearch("?view=bad&rows=bad&mat=bad").view, "cabinet");
-  assert.equal(parseWorkSearch("?mat=bad").mat, "small");
-});
-test("filter URLs round trip and defaults stay compact", () => {
-  const s = parseWorkSearch(
-    "?view=field&rows=section&mat=middle&section=AI&field=Agents&medium=Web",
-  );
-  assert.deepEqual(parseWorkSearch(workUrl(s).split("?")[1]), s);
-  assert.equal(workUrl(parseWorkSearch("")), "/work");
 });
 test("routes distinguish valid project pages, unknown slugs and malformed encodings", () => {
   assert.deepEqual(parseRoute("/"), { page: "home" });

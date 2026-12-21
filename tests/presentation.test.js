@@ -16,25 +16,33 @@ const render = (url) =>
 const entries = (html) =>
   [...html.matchAll(/data-project-slug="([^"]+)"/g)].map((m) => m[1]);
 
-// Losing a list entry, routing a row to the wrong case, or previewing an
-// unfiltered project must fail these user-visible SSR integration checks.
-test("every Cabinet result remains a navigable entry before client JavaScript", () => {
+test("every project remains a navigable entry before client JavaScript", () => {
   const html = render("/work");
   assert.equal(new Set(entries(html)).size, 10);
   for (const project of projects)
     assert.ok(html.includes(`href="/work/${project.slug}"`));
 });
-test("a filtered catalogue defaults its preview to a matching project", () => {
-  const html = render("/work?section=SY&field=Concurrency");
-  assert.deepEqual(entries(html), ["thread-scheduling"]);
-  assert.ok(html.includes('data-preview-slug="thread-scheduling"'));
-  assert.ok(!html.includes('data-preview-slug="inflow"'));
-});
-test("empty filtered catalogues retain a clear action and no preview", () => {
-  const html = render("/work?section=AI&medium=Hardware");
-  assert.ok(html.includes("Clear all filters"));
-  assert.equal(entries(html).length, 0);
-  assert.ok(!html.includes("data-preview-slug"));
+test("Work offers five section links with accurate counts and matching previews", () => {
+  const links = [
+    ["/work", "All (10)", projects.map((project) => project.slug)],
+    ["/work?section=ai", "AI &amp; ML (4)", ["inflow", "linkedin-agent", "ml-experiments", "converge"]],
+    ["/work?section=systems", "Systems (2)", ["thread-scheduling", "smart-curtains"]],
+    ["/work?section=research", "Research (2)", ["manual-segmentation", "tissue-cohort-discovery"]],
+    ["/work?section=applications", "Applications (2)", ["poker", "space-hell"]],
+  ];
+  for (const [url, , visible] of links) {
+    const html = render(url);
+    const nav = html.match(/<nav class="work-sections"[^]*?<\/nav>/)[0];
+    const anchors = [...nav.matchAll(/<a href="([^"]+)"([^>]*)>([^]*?)<\/a>/g)];
+    assert.deepEqual(
+      anchors.map(([, href, , content]) => [href, content.replace(/<\/?span>/g, "")]),
+      links.map(([href, label]) => [href, label]),
+    );
+    const active = anchors.filter(([, , attrs]) => attrs.includes('aria-current="page"'));
+    assert.deepEqual(active.map(([, href]) => href), [url]);
+    assert.deepEqual(entries(html), visible);
+    assert.ok(html.includes('data-preview-slug="' + visible[0] + '"'));
+  }
 });
 test("Home retains eight unique selections including the six featured projects", () => {
   const html = render("/");
@@ -50,7 +58,7 @@ test("Inflow keeps its inbox preview and leads the case study with two diagrams"
   const inbox = evidence + "inbox.webp";
   const architecture = evidence + "architecture.svg";
   const classification = evidence + "classification.svg";
-  for (const url of ["/", "/work", "/work?mat=fill"]) {
+  for (const url of ["/", "/work", "/work?section=ai"]) {
     const html = render(url);
     const row = html.match(/data-project-slug="inflow"[^]*?<\/li>/)?.[0];
     assert.ok(row?.includes(`src="${inbox}"`), url);
@@ -77,7 +85,7 @@ test("Inflow keeps its inbox preview and leads the case study with two diagrams"
 test("LinkedIn previews the ReAct loop and opens on the extraction sequence", () => {
   const overview = "/projects/evidence/linkedin-agent-control-loop.svg";
   const detail = "/projects/evidence/linkedin-agent-extraction.svg";
-  for (const url of ["/", "/work", "/work?mat=fill"]) {
+  for (const url of ["/", "/work", "/work?section=ai"]) {
     const html = render(url);
     const row = html.match(/data-project-slug="linkedin-agent"[^]*?<\/li>/)?.[0];
     assert.ok(row?.includes(`src="${overview}"`), url);
@@ -98,7 +106,7 @@ test("ML previews the tweet data and separates BERT inputs from email tree resul
     "bert.svg", "corpus.svg", "email-evaluation.svg",
     "classifier-tree.svg", "decision-tree.webp", "regression.png",
   ].map((name) => "/projects/evidence/ml-" + name);
-  for (const url of ["/", "/work", "/work?field=Machine%20learning"]) {
+  for (const url of ["/", "/work", "/work?section=ai"]) {
     const row = render(url).match(/data-project-slug="ml-experiments"[^]*?<\/li>/)?.[0];
     assert.ok(row?.includes(`src="${files[1]}"`), url);
   }
@@ -124,7 +132,7 @@ test("ML previews the tweet data and separates BERT inputs from email tree resul
 test("Converge previews the real inbox and opens the schema and draft policy in order", () => {
   const files = ["architecture.svg", "rules.svg", "messages.jpg"]
     .map((name) => "/projects/evidence/converge-" + name);
-  for (const url of ["/work", "/work?field=Agents&medium=Experiment&mat=fill"]) {
+  for (const url of ["/work", "/work?section=ai"]) {
     const row = render(url).match(/data-project-slug="converge"[^]*?<\/li>/)?.[0];
     assert.ok(row?.includes(`src="${files[2]}"`), url);
   }
@@ -145,7 +153,7 @@ test("Thread Scheduling links the observed traces, trial results and dispatcher"
   const files = ["traces", "deadlines", "dispatch"].map(
     (name) => "/projects/evidence/scheduler-" + name + ".svg",
   );
-  const work = render("/work?field=Concurrency");
+  const work = render("/work?section=systems");
   assert.ok(work.includes('src="' + files[0] + '"'));
   const html = render("/work/thread-scheduling");
   const figures = [...html.matchAll(/<figure class="project-(?:cover|inline)">[^]*?<img[^>]*src="([^"]+)"/g)];
@@ -162,8 +170,8 @@ test("Smart Curtains pairs the original team photo and camera frames with one re
     .map((name) => "/projects/evidence/curtains-" + name + ".png");
   const plot = "/projects/evidence/curtains-landmarks.svg";
   const cad = "/projects/evidence/curtains-poster.webp";
-  const work = render("/work?field=Embedded%20systems&medium=Hardware");
-  assert.deepEqual(entries(work), ["smart-curtains"]);
+  const work = render("/work?section=systems");
+  assert.deepEqual(entries(work), ["thread-scheduling", "smart-curtains"]);
   assert.ok(work.includes('src="' + plot + '"'));
   assert.ok(photos.every((path) => !work.includes(path)));
 
@@ -192,7 +200,7 @@ test("Smart Curtains pairs the original team photo and camera frames with one re
 test("PySeg keeps its MRI thumbnail and pairs the original slice with the 3D viewer inside the case study", () => {
   const files = ["manual-poster", "ventricles", "edit-before", "edit-after", "workspace", "features-poster", "volume-phases"]
     .map((name) => "/projects/evidence/pyseg-" + name + ".webp");
-  for (const url of ["/", "/work?field=Scientific%20software"]) {
+  for (const url of ["/", "/work?section=research"]) {
     const row = render(url).match(/data-project-slug="manual-segmentation"[^]*?<\/li>/)?.[0];
     assert.ok(row?.includes(`src="${files[0]}"`), url);
     assert.ok(!row.includes(files[1]));
@@ -232,7 +240,7 @@ test("secondary recordings remain reachable alongside their still-image figures"
 
 test("Tissue uses the Shiny thumbnail and starts on the verified two-filter cohort", () => {
   const slug = "tissue-cohort-discovery";
-  for (const url of ["/", "/work?field=Scientific%20software&mat=fill"]) {
+  for (const url of ["/", "/work?section=research"]) {
     const row = render(url).match(/data-project-slug="tissue-cohort-discovery"[^]*?<\/li>/)?.[0];
     assert.ok(row?.includes('src="/projects/evidence/tissue-preview.webp"'), url);
   }
@@ -245,4 +253,28 @@ test("Tissue uses the Shiny thumbnail and starts on the verified two-filter coho
   assert.equal(figure.match(/scope="row"/g)?.length, 10);
   assert.ok(figure.includes('href="/projects/evidence/tissue-synthetic-both.csv" download'));
   assert.match(figure, /Synthetic records/);
+});
+
+test("Poker pairs the two river views and presents the local timing study before the call comparison", () => {
+  const url = "/projects/evidence/poker-";
+  const work = render("/work?section=applications");
+  assert.ok(work.includes('data-preview-slug="poker"'));
+  assert.ok(work.includes('src="' + url + 'river-0.webp"'));
+  const html = render("/work/poker");
+  const images = (fragment) => [...fragment.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]);
+  const cover = html.match(/<figure class="project-cover">([^]*?)<\/figure>/)?.[1];
+  const views = ["river-0.webp","river-1.webp","timing.svg","before-call.webp","after-call.webp"]
+    .map((name) => url + name);
+  assert.deepEqual(images(cover), views.slice(0, 2));
+  assert.match(cover, /data-landscape="true"/);
+  const article = html.split("<article")[1].split("</article>")[0];
+  assert.deepEqual(images(article), views.slice(2, 4));
+  assert.ok(article.includes(url + "timing-mobile.svg"));
+  assert.match(article, /aria-pressed="true">Before call/);
+  assert.match(article, /aria-pressed="false">After call/);
+  assert.match(article, /Pot · \$40/);
+  assert.doesNotMatch(article, /data-crop="mri"/);
+  assert.ok(render("/work/manual-segmentation").includes('data-crop="mri"'));
+  assert.match(article, /href="\/projects\/evidence\/poker-study.zip" download/);
+  assert.deepEqual(images(html.slice(html.indexOf('class="figure-grid"'))), views);
 });

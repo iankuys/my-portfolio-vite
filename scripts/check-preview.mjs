@@ -32,7 +32,7 @@ const assets = new Set([
     p.blocks.flatMap((b) => Object.values(b.cohorts ?? {}).map((c) => c.url)),
   ),
   ...projects.flatMap((p) =>
-    p.figures.flatMap((f) => [f.src, f.thumbnailSrc, f.video, f.animation].filter(Boolean)),
+    p.figures.flatMap((f) => [f.src, f.thumbnailSrc, f.mobileSrc, f.video, f.animation].filter(Boolean)),
   ),
 ]);
 for (const path of assets) {

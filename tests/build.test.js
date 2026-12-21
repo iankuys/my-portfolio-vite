@@ -43,7 +43,15 @@ for (const [path, title, summary] of [
     if (summary) assert.equal(description[1], summary.replaceAll("&", "&amp;"));
     assert.ok(html.includes(`data-prerender-url="${path}"`));
     assert.ok(!html.includes("hi :D"));
-    assert.ok(!/archiboost|mkr-app/i.test(html));
+    assert.doesNotMatch(html, /mkr-app/i);
+    if (path === "/about") {
+      const firstRole = html.split("Selected experience</h2>")[1].split("</div>")[0];
+      assert.ok(firstRole.includes("<dt>2025–present</dt>"));
+      assert.ok(firstRole.includes("<strong>Archiboost AI</strong>"));
+      assert.ok(firstRole.includes("<span>Founding engineer</span>"));
+    } else {
+      assert.doesNotMatch(html, /archiboost/i);
+    }
   });
 }
 test("all figures, recordings, study downloads and CV exist in production assets", async () => {
@@ -54,7 +62,7 @@ test("all figures, recordings, study downloads and CV exist in production assets
       p.blocks.flatMap((b) => Object.values(b.cohorts ?? {}).map((c) => c.url)),
     ),
     ...projects.flatMap((p) =>
-      p.figures.flatMap((f) => [f.src, f.thumbnailSrc, f.video, f.animation].filter(Boolean)),
+      p.figures.flatMap((f) => [f.src, f.thumbnailSrc, f.mobileSrc, f.video, f.animation].filter(Boolean)),
     ),
   ]);
   for (const path of paths)

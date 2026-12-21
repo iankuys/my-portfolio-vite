@@ -37,6 +37,13 @@ export default function About() {
             <h2>Selected experience</h2>
             <dl className="about-list">
               <div>
+                <dt>2025–present</dt>
+                <dd>
+                  <strong>Archiboost AI</strong>
+                  <span>Founding engineer</span>
+                </dd>
+              </div>
+              <div>
                 <dt>2025</dt>
                 <dd>
                   <strong>Inflow</strong>

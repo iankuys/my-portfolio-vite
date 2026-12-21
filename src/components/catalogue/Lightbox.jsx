@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { ProjectImage } from "./Shared.jsx";
+
 export default function Lightbox({ project, index, setIndex, onClose }) {
   const dialog = useRef(null);
   const opener = useRef(null);
@@ -58,7 +60,7 @@ export default function Lightbox({ project, index, setIndex, onClose }) {
         </button>
       </div>
       <figure className="lightbox__figure">
-        <img src={figure.src} alt={figure.alt} />
+        <ProjectImage key={figure.src} project={project} figure={figure} />
         <figcaption>{figure.caption}</figcaption>
       </figure>
       <div className="lightbox__footer">

@@ -20,7 +20,7 @@ function FigureComparison({ project, comparison, onEnlarge }) {
   const [selected, setSelected] = useState(comparison.indices[0]);
   const figure = project.figures[selected];
   return (
-    <figure className="project-inline figure-comparison">
+    <figure className="project-inline figure-comparison" data-crop={comparison.crop}>
       <div className="figure-comparison__bar mono">
         <div role="group" aria-label={comparison.label}>
           {comparison.indices.map((index) => (
@@ -87,7 +87,11 @@ export default function Project({ project }) {
       <p className="project-context mono">{project.context}</p>
       <figure className="project-cover">
         {project.coverStrip ? (
-          <div className="cover-strip" data-pair={paired || undefined}>
+          <div
+            className="cover-strip"
+            data-pair={paired || undefined}
+            data-landscape={project.landscapeCover}
+          >
             {[coverIndex, ...project.coverStrip].map((i) => (
               <button
                 key={project.figures[i].src}

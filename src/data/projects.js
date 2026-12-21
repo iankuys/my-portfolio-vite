@@ -1,8 +1,8 @@
 export const sections = [
-  { id: "AI", name: "AI & machine learning" },
-  { id: "SY", name: "Systems & embedded" },
-  { id: "RS", name: "Research software" },
-  { id: "EX", name: "Applications & experiments" },
+  { id: "AI", slug: "ai", shortName: "AI & ML", name: "AI & machine learning" },
+  { id: "SY", slug: "systems", shortName: "Systems", name: "Systems & embedded" },
+  { id: "RS", slug: "research", shortName: "Research", name: "Research software" },
+  { id: "EX", slug: "applications", shortName: "Applications", name: "Applications & experiments" },
 ];
 const p = (
   repo,
@@ -11,8 +11,6 @@ const p = (
   year,
   title,
   summary,
-  fields,
-  media,
   context,
   blocks,
   diagram,
@@ -24,8 +22,6 @@ const p = (
   year,
   title,
   summary,
-  fields,
-  media,
   context,
   blocks,
   diagram,
@@ -62,8 +58,6 @@ export const projects = [
     2025,
     "Inflow",
     "An AI email workspace combining Gmail ingestion, structured classification, conversation-aware reply drafting, and background workflows with a real-time Next.js inbox.",
-    ["Agents", "Software"],
-    ["Web", "Data"],
     "AI application · founder & founding engineer",
     [
       {
@@ -159,8 +153,6 @@ export const projects = [
     2025,
     "LinkedIn Recruitment Agent",
     "A ReAct-style browser agent combining model-selected tools, CDP automation, heuristic candidate scoring, and shared state across a five-stage sourcing workflow.",
-    ["Agents", "Software"],
-    ["Web", "Experiment"],
     "ReAct agent architecture · Python / AdalFlow",
     [
       {
@@ -223,8 +215,6 @@ export const projects = [
     2023,
     "NLP & ML Experiments",
     "Five-class tweet sentiment classification with BERT, an error analysis of a 283-node email decision tree, and linear regression on tabular data.",
-    ["Machine learning", "Data analysis"],
-    ["Experiment", "Data"],
     "Machine learning studies",
     [
       {
@@ -337,8 +327,6 @@ export const projects = [
     2025,
     "Converge",
     "A unified inbox prototype that maps messages to a shared schema and uses platform-specific labels to decide when to draft a reply.",
-    ["Agents", "Software"],
-    ["Web", "Experiment"],
     "Messaging application · prototype",
     [
       {
@@ -417,8 +405,6 @@ export const projects = [
     2023,
     "Thread Scheduling",
     "A C++ simulator comparing FIFO, earliest deadline first and rate monotonic scheduling across 414 periodic jobs on four POSIX threads.",
-    ["Concurrency", "Software"],
-    ["Experiment"],
     "Real-time scheduling · controlled experiment",
     [
       {
@@ -497,8 +483,6 @@ export const projects = [
     2022,
     "Computer Vision Smart Curtains",
     "We built a Raspberry Pi controller that opens the curtains when it sees five fingers. In a replay of our camera test, a mirror image of my open hand counted as four.",
-    ["Computer vision", "Embedded systems"],
-    ["Hardware", "Web"],
     "Embedded vision · UC Irvine team project",
     [
       {
@@ -606,8 +590,6 @@ export const projects = [
     2022,
     "PySeg",
     "At UC Irvine’s KLAB, I built tools to review and edit the contours that PySeg’s neural networks predict for the left and right ventricles in cardiac MRI scans.",
-    ["Computer vision", "Scientific software"],
-    ["Web", "Data"],
     "Kheradvar Research Group · UC Irvine",
     [
       {
@@ -619,6 +601,7 @@ export const projects = [
         ],
         comparison: {
           indices: [2, 3],
+          crop: "mri",
           label: "Compare the right ventricular contour on slice 8",
           caption: "KLAB’s demo, slice 8. The area is rounded to the nearest square millimeter. Select the image for the full editor.",
         },
@@ -713,8 +696,6 @@ export const projects = [
     2023,
     "Tissue Cohort Discovery",
     "At UCI MIND, I built an R Shiny app that lets researchers filter REDCap reports and export tissue repository records that meet a study’s criteria.",
-    ["Scientific software", "Data analysis"],
-    ["Web", "Data"],
     "UCI MIND · research software",
     [
       {
@@ -784,62 +765,97 @@ export const projects = [
     "EX-01",
     2022,
     "Online Poker",
-    "A C11 multiplayer game built directly on POSIX TCP sockets, with a binary state protocol, pthread coordination, and a GTK/Cairo client.",
-    ["Networking", "Concurrency", "Software"],
-    ["Desktop"],
-    "Socket programming · concurrent multiplayer systems",
+    "We built Texas Hold’em in C over POSIX TCP sockets. In a local replay, batching two writes cut the median delay by 42 ms at the server and less than 1 ms at the other client.",
+    "Network programming · team project",
     [
       {
-        "title": "From poker rules to a networked application",
-        "body": [
-          "Online Poker implements a multiplayer Texas Hold’em session using C, POSIX TCP sockets, and a native desktop interface. The source separates deck operations, betting and hand evaluation, client presentation, and server connections. Its game-state structure represents the current stage, player actions and balances, pot, amount to call, player turn, community cards, and shuffled deck.",
-          "Explicit stage values represent preflop, flop, turn, river, and the winning state. GTK 2 supplies buttons and other input widgets; Cairo draws cards, player information, balances, turn highlights, and the table. This connects rule transitions to both a visual state and a state that can be exchanged between processes."
-        ]
+        title: "How long does a move take to reach the other seat?",
+        body: [
+          "I ran two GTK clients and a threaded server on the same machine. In our original protocol, a client makes two write calls for each move. It sends a 4-byte message type followed by a 1,260-byte copy of the game state. I tested a second version that passes both buffers to writev in one system call.",
+          "Both versions send the same bytes. I started the clock just before the first write and recorded when the server finished reading the update and when the other client first read that same state back.",
+        ],
+        figureIndex: 2,
       },
       {
-        "title": "Connection lifecycle and binary protocol",
-        "body": [
-          "The server creates an IPv4 stream socket, binds a port, listens, and accepts connections. Each accepted player receives an integer ID and a dedicated pthread. Player zero acts as host: it initializes the deck, deals cards, sets the player count and balances, and sends the initial GAMESTATE. The server waits for the configured players before distributing that snapshot.",
-          "Two packet types distinguish publishing an update from requesting the current state. An update carries the client’s GAMESTATE; a request returns the server’s shared snapshot. The implementation writes C enums and structures directly to TCP, making its in-memory representation the wire format. This keeps serialization direct and assumes compatible type sizes, structure layout, and byte order between peers."
-        ]
+        title: "Why the second client still waited",
+        body: [
+          "The median time from the first write to the server’s completed read fell from 42.45 ms to 0.086 ms. At the other client, the medians were 72.46 ms and 72.02 ms. The server had the new state earlier. The other client still had to ask for it.",
+          "During play, each client’s network thread requests a snapshot, reads the reply and sleeps for 100 ms. A move that arrives between requests waits for the next poll. Both versions kept that schedule. The measurements cover socket reads on loopback and exclude the time GTK takes to redraw the table.",
+        ],
       },
       {
-        "title": "Concurrency, polling, and move application",
-        "body": [
-          "A mutex serializes access to the server’s shared snapshot. During active play, each client uses a background network thread to request fresh state at roughly 100 ms intervals, while GTK processes input and redraws the interface. Local input handlers check whose turn it is, record actions such as fold, call, check, or raise, and run game logic before publishing the resulting state.",
-          "The server coordinates shared snapshots while each client applies the game rules before publication. The GTK interface checks turn ownership, translates actions into changes to bids, balances, and the pot, and advances betting stages when a round completes. Network synchronization and rule execution are therefore separate responsibilities within the application."
-        ]
+        title: "One call, seen from the other seat",
+        body: [
+          "Seat 1 raised the bet to $30. Seat 0 had already put in $10, so calling added $20 to the pot and brought both players’ balances to $470. With the bets equal, the acting client advanced the hand to the flop and published the new snapshot.",
+          "These frames show seat 1 before and after it receives the new state. The pot rises from $40 to $60 and three cards turn face up. Seat 1’s own cards stay the same.",
+        ],
+        comparison: {
+          indices: [3, 4],
+          label: "Compare seat 1 before and after seat 0 calls",
+          caption: "Seat 1’s GTK window. Both clients held identical game states at all eight checkpoints from the deal through the river.",
+        },
       },
       {
-        "title": "Representation and systems trade-offs",
-        "body": [
-          "Full-state snapshots include the deck and players’ cards. The interface hides opponents’ hands until the appropriate stage, while the protocol assumes cooperative peers. Enforcing private-card visibility or validating every move centrally would require a different server/protocol boundary. This makes the project’s trust model a concrete part of its systems design.",
-          "Developed collaboratively as systems coursework, it brings connection setup, binary communication, thread coordination, game rules, and rendering into one application. The original screenshots document its client interface. The actual C11/GTK 2 build and archived source provide a concrete case study of how representation, synchronization, and presentation interact in a multiplayer program."
-        ]
-      }
+        title: "What the server protects",
+        body: [
+          "The server assigns an ID and a POSIX thread to each connection. Player 0 shuffles and deals the first hand. Each handler uses a mutex to protect a single shared snapshot. GS_UPDATE replaces it and GS_REQUEST reads it back.",
+          "The client applies the rules and Cairo draws only the cards that seat should see. The snapshot still contains every hand and the deck. For untrusted players, I’d move validation and dealing to the server and send each seat only its own cards and the public state.",
+          "Sending the C structure directly also ties the protocol to the compiler’s layout and the machine’s byte order. A portable version would define field widths and byte order explicitly and loop until each complete message had arrived.",
+        ],
+      },
     ],
     ["POSIX TCP sockets", "Binary state protocol", "pthreads & shared state", "GTK / Cairo client"],
     {
-      tech: [
-      "C11",
-      "POSIX sockets",
-      "TCP",
-      "pthreads",
-      "GTK 2",
-      "Cairo"
-    ],
-      yearNote:
-        "Collaborative project originally dated 2022; the current source repository is a later fork. Implementation details follow the C11/GTK 2 build and source code.",
+      tech: ["C11", "POSIX sockets", "TCP", "pthreads", "GTK 2", "Cairo", "Matplotlib"],
+      yearNote: "We built the game in 2022. I later replayed it locally to measure the protocol. The capture build uses light text for contrast.",
+      sources: [
+        {
+          label: "Original C client and server on GitHub",
+          url: "https://github.com/iankuys/poker/tree/eca0773a19096927edcf94ae7d6d72d3c8b9d3a1/src",
+          public: true,
+        },
+      ],
+      downloads: [
+        {
+          url: "/projects/evidence/poker-study.zip",
+          label: "Socket traces, 84 measurements and analysis code (ZIP)",
+        },
+      ],
+      coverStrip: [1],
+      landscapeCover: true,
+      coverCaption: "Two GTK clients at the river. Each shows its own hand below the same five community cards and $60 pot.",
       figures: [
         {
-          src: "/projects/poker-game/poker-game.png",
-          alt: "Original poker client displaying a preflop round, player balances, cards, and betting controls.",
-          caption: "Original multiplayer client during a preflop betting round.",
+          src: "/projects/evidence/poker-river-0.webp",
+          fullFrame: true,
+          alt: "Seat 0 holds the king of clubs and six of spades at the river. The five community cards are face up.",
+          caption: "Seat 0 at the river. The yellow outline marks the player whose turn it is.",
         },
         {
-          src: "/projects/evidence/poker-clients.webp",
-          alt: "Two original poker clients showing the same community cards, pot, and completed round from different player views.",
-          caption: "Two clients displaying a shared round with different player hands. Cropped from the original project screenshot to the application windows.",
+          src: "/projects/evidence/poker-river-1.webp",
+          alt: "Seat 1 sees the same five community cards and $60 pot, with the king of hearts and four of spades in hand.",
+          caption: "Seat 1 sees the same board and the backs of seat 0’s cards.",
+        },
+        {
+          src: "/projects/evidence/poker-timing.svg",
+          mobileSrc: "/projects/evidence/poker-timing-mobile.svg",
+          alt: "Cumulative read times for 42 moves per method. Combining writes drops the server median from 42.45 to 0.086 milliseconds. Both client medians stay near 72 milliseconds.",
+          caption: "Six pairs of runs, seven moves per run. I alternated which method ran first. Each curve shows the share of updates read by that time. The markers show medians.",
+          wide: true,
+        },
+        {
+          src: "/projects/evidence/poker-before-call.webp",
+          alt: "Seat 1 before the call. All five community cards are face down and the pot is $40.",
+          caption: "Seat 1 has raised to $30 and is waiting for seat 0.",
+          label: "Before call",
+          readout: "Pot · $40",
+        },
+        {
+          src: "/projects/evidence/poker-after-call.webp",
+          alt: "Seat 1 after the call. Three community cards are face up and the pot is $60.",
+          caption: "After seat 0 calls, the six of hearts, eight of diamonds and jack of clubs appear.",
+          label: "After call",
+          readout: "Pot · $60",
         },
       ],
     },
@@ -851,8 +867,6 @@ export const projects = [
     2021,
     "Space Hell",
     "A C++/SFML bullet-hell simulation with vector-based projectile dynamics, hitbox collision detection, and state-driven enemy waves.",
-    ["Software"],
-    ["Desktop"],
     "Interactive simulation · C++ / SFML",
     [
       {
@@ -911,5 +925,3 @@ export const featuredSlugs = [
   "thread-scheduling",
   "ml-experiments",
 ];
-export const fieldNames = [...new Set(projects.flatMap((p) => p.fields))];
-export const mediumNames = [...new Set(projects.flatMap((p) => p.media))];

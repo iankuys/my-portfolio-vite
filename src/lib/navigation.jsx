@@ -30,13 +30,9 @@ export function Router({ initialUrl = "/", children }) {
     const from = window.location.pathname + window.location.search;
     const state = {
       ...nextHistoryState(previous, from, href, window.scrollY, options),
-      key: options.replace ? previous.key : key(),
+      key: key(),
     };
-    window.history[options.replace ? "replaceState" : "pushState"](
-      state,
-      "",
-      href,
-    );
+    window.history.pushState(state, "", href);
     currentKey.current = state.key;
     positions.current.set(state.key, state.scroll);
     setUrl(window.location.pathname + window.location.search);

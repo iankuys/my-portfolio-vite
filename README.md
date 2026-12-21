@@ -1,6 +1,6 @@
 # Ian Ku — portfolio
 
-A React/Vite portfolio for computer science and AI readers. The catalogue includes 22 project case studies, Cabinet and Field views, URL-based filters, light/dark themes, image framing controls, keyboard-accessible figure galleries, and recorded demonstrations.
+A React/Vite portfolio for computer science and AI readers. Work presents ten case studies with section links, large desktop previews, and inline mobile thumbnails. The portfolio includes light and dark themes, keyboard-accessible figure galleries, and recorded demonstrations.
 
 ## Run locally
 
@@ -29,17 +29,17 @@ npm run test:build
 node scripts/check-preview.mjs
 ```
 
-Follow `.cursor/rules/portfolio-quality.mdc` for browser, responsive, and reference-comparison checks. The latest verification is recorded in `docs/quiet-portfolio-quality-assurance.md`.
+Follow `.cursor/rules/portfolio-quality.mdc` for browser, responsive, and reference-comparison checks. The original Quiet restyle is documented in `docs/quiet-portfolio-quality-assurance.md`.
 
 ## Content and structure
 
-- `src/data/projects.js`: project text, tags, dates, sources, and captioned figures.
+- `src/data/projects.js`: project text, sections, dates, sources, and captioned figures.
 - `src/components/catalogue/`: Home, Work, About, project pages, and figure viewer.
-- `src/lib/`: catalogue filtering, navigation, and history behavior.
+- `src/lib/`: project selection, navigation, and history behavior.
 - `public/projects/`: original media, explanatory schematics, and reproduced evidence.
-- `scripts/prerender.mjs`: generates Home, Work, About, all 22 project documents, and `404.html`.
+- `scripts/prerender.mjs`: generates Home, Work, About, all project documents, and `404.html`.
 - `tests/`: catalogue/history and production-output verification.
 
-Project claims must be supported by implementation or original records. Keep private-source status, collaboration, date provenance, and prototype limitations accurate. Exclude the MKR website and Archiboost project.
+Project claims must be supported by implementation or original records. Keep private-source status, collaboration, date provenance, and prototype limitations accurate. Keep the MKR website and the private Archiboost project out of Work. About lists the Archiboost AI role under Selected experience.
 
 The reference is https://www.timotsui.com/. The implementation adapts its content-first visual language and catalogue interactions to Ian’s CS/AI work. The live site uses existing Vercel hosting; local branch changes require a separate deployment.

@@ -3,18 +3,14 @@ import { thumbnailFor } from "../../lib/catalogue.js";
 import { Link } from "../../lib/navigation.jsx";
 import { ProjectImage } from "./Shared.jsx";
 
-export default function ProjectIndex({
-  groups,
-  mat = "small",
-  label = "Projects",
-}) {
+export default function ProjectIndex({ groups, label = "Projects" }) {
   const [activeSlug, setActiveSlug] = useState(null);
   const items = groups.flatMap((group) => group.projects);
   const current =
     items.find((project) => project.slug === activeSlug) || items[0];
   if (!current) return null;
   return (
-    <div className={`project-index mat-${mat}`} aria-label={label}>
+    <div className="project-index" aria-label={label}>
       <div className="project-index__list">
         {groups
           .filter((group) => group.projects.length)
@@ -24,11 +20,8 @@ export default function ProjectIndex({
               key={group.id}
               aria-label={group.title || label}
             >
-              {group.title && (
-                <h2 className="index-group__title">
-                  {group.title}
-                  <span>{group.projects.length}</span>
-                </h2>
+              {groups.length > 1 && (
+                <h2 className="index-group__title">{group.title}</h2>
               )}
               <ul>
                 {group.projects.map((project) => (

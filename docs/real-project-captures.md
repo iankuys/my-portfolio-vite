@@ -176,3 +176,48 @@ exclusive <- table(cut(rows$age, breaks = edges, right = FALSE))
 stopifnot(sum(inclusive) == 281, sum(exclusive) == 280,
           exclusive[8] == 61, exclusive[9] == 114)
 ```
+
+## Online Poker — two clients and a socket timing study
+
+I built the C11 client and server from
+[iankuys/poker at eca0773](https://github.com/iankuys/poker/tree/eca0773a19096927edcf94ae7d6d72d3c8b9d3a1).
+The four new stills are lossless captures from GTK 2 windows at 640 × 480.
+The capture build uses off-white Cairo text for contrast. It uses the original
+game’s assets, layout and drawing routines. Each image shows the complete
+application window. Both clients and the threaded server ran on isolated
+loopback under WSL with simulated chips. The original repository is unchanged.
+
+- poker-river-0.webp and poker-river-1.webp show the final checkpoint of one
+  hand. The first is also the Work thumbnail.
+- poker-before-call.webp and poker-after-call.webp show seat 1 at checkpoints
+  two and three after the deal. Seat 0 calls, moving the pot from $40 to $60
+  and revealing the flop.
+- poker-timing.svg and poker-timing-mobile.svg are two layouts of the same
+  Matplotlib empirical cumulative distributions. They come from a separate
+  experiment using the original text colors.
+- poker-study.zip contains 36 event logs, the 84-row summary, the analysis
+  and plotting scripts, and notes on the measurements.
+
+A test driver triggered the original GTK buttons and compared the two copies
+of GAMESTATE at the deal and after each of seven actions. The states matched
+at all eight checkpoints in each run. Local build changes common to both
+timing variants bounded a deck initialization loop, enlarged a diagnostic
+buffer, fixed a pointer return and limited the listener to loopback. The
+timing hooks used CLOCK_MONOTONIC on one host. GCC 15.2 on x86-64 gave a
+4-byte message type and 1,260-byte state. The state contains a 4-byte stage,
+nine 44-byte player slots, two 420-byte deck structures and five integers.
+
+Six pairs of fresh runs alternated which send method ran first. The baseline
+issued two write calls. The alternative passed both buffers to writev.
+Both variants kept the original receiver and its 100 ms sleep after a poll.
+An update was matched by stage, turn, pot, current call and balances.
+Each combination occurred once in the seven-move sequence.
+
+| Median elapsed time from send start | Two writes | One writev |
+| --- | ---: | ---: |
+| Server finished reading the state | 42.451 ms | 0.086 ms |
+| Other client first read that state | 72.4645 ms | 72.0215 ms |
+
+The observations describe this scripted workload and polling schedule.
+They exclude redraw time and cannot establish Internet latency. The logs
+record socket operations and cannot identify TCP segment boundaries.
