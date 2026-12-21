@@ -6,7 +6,8 @@ import {
 } from "../data/projects.js";
 
 export function thumbnailFor(project) {
-  return project.figures[project.thumbnailIndex ?? 0];
+  const figure = project.figures[project.thumbnailIndex ?? 0];
+  return figure.thumbnailSrc ? { ...figure, src: figure.thumbnailSrc } : figure;
 }
 
 const values = (p, key) => [

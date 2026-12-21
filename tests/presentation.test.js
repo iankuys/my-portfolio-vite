@@ -229,3 +229,20 @@ test("secondary recordings remain reachable alongside their still-image figures"
     assert.ok(html.includes(`aria-label="Enlarge figure ${figure.index + 1}"`));
   }
 });
+
+test("Tissue uses the Shiny thumbnail and starts on the verified two-filter cohort", () => {
+  const slug = "tissue-cohort-discovery";
+  for (const url of ["/", "/work?field=Scientific%20software&mat=fill"]) {
+    const row = render(url).match(/data-project-slug="tissue-cohort-discovery"[^]*?<\/li>/)?.[0];
+    assert.ok(row?.includes('src="/projects/evidence/tissue-preview.webp"'), url);
+  }
+  const html = render("/work/" + slug);
+  assert.match(html, /class="project-cover"[^]*?tissue-shiny\.webp/);
+  assert.match(html, /class="project-inline"[^]*?tissue-age-bands\.webp/);
+  const figure = html.match(/<figure class="cohort-figure mono"[^]*?<\/figure>/)?.[0];
+  assert.equal(figure.match(/type="checkbox" checked/g)?.length, 2);
+  assert.ok(figure.includes("54 of 280 records"));
+  assert.equal(figure.match(/scope="row"/g)?.length, 10);
+  assert.ok(figure.includes('href="/projects/evidence/tissue-synthetic-both.csv" download'));
+  assert.match(figure, /Synthetic records/);
+});

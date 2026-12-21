@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { projects, sections } from "../src/data/projects.js";
 import {
   filterProjects,
@@ -155,4 +155,30 @@ test("selections are deterministic, unique, bounded and change across seeds", ()
   assert.notDeepEqual(selectProjects(pool, 17, 6), selectProjects(pool, 18, 6));
   assert.equal(selectProjects(pool, 1, 99).length, 22);
   assert.equal(selectProjects([], 1, 6).length, 0);
+});
+
+test("Tissue chart counts and the joined IDs match the synthetic Shiny exports", () => {
+  const project = projects.find((p) => p.slug === "tissue-cohort-discovery");
+  const { cohorts } = project.blocks.find((b) => b.cohorts);
+  const ids = {};
+  for (const [key, { url, counts }] of Object.entries(cohorts)) {
+    // These four R exports only contain simple quoted identifiers, labels and integers.
+    const [header, ...rows] = readFileSync(new URL("../public" + url, import.meta.url), "utf8")
+      .trim().replaceAll('"', "").split(/\r?\n/).map((line) => line.split(","));
+    const byYear = Array(10).fill(0);
+    ids[key] = new Set();
+    for (const row of rows) {
+      const field = (name) => row[header.indexOf(name)];
+      assert.match(field("record_id"), /^SYNTHETIC-\d{4}$/);
+      assert.match(field("patient_id"), /^DEMO-CASE-\d{4}$/);
+      ids[key].add(field("record_id"));
+      byYear[Number(field("caseyear")) - 2014]++;
+      if (key === "age" || key === "both") assert.ok(field("age") >= 81 && field("age") <= 89);
+      if (key === "female" || key === "both") assert.equal(field("sex"), "Female");
+    }
+    assert.equal(ids[key].size, rows.length, key);
+    assert.deepEqual(byYear, counts, key);
+  }
+  assert.deepEqual([ids.all.size, ids.age.size, ids.female.size, ids.both.size], [280, 113, 145, 54]);
+  assert.deepEqual(ids.both, new Set([...ids.age].filter((id) => ids.female.has(id))));
 });

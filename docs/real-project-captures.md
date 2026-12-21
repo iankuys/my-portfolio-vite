@@ -119,3 +119,60 @@ Source: `iankuys/linkedin_agent@b5e3196f805d7dc9ccda2e9734a9cfcb513bb78d`. Sourc
 Editable DOT, a portable Graphviz rendering script, source hashes and mapping notes are tracked in `docs/figures/linkedin-agent/`. The native SVGs are framed at 5:4 with neutral ink/green accents; the cover uses shorter labels for catalogue readability, while the detailed figure retains function names. Original Graphviz PNG previews, the AST audit, source manifest and QA remain in `outputs/agent-architecture/` and `work/agent-architecture/`.
 
 Checks: 22 unit/presentation tests, lint, production build, 16 static-output tests, 44 HTTP/asset/range checks and 12 omitted-route HTTP 404 checks passed. Fourteen targeted browser checks cover both SVG viewers, the technical copy, three mats, dark mode, phone thumbnail/detail/viewers and the final cover-label refinement. No console errors were captured. The user's local agent page was refreshed; changes remain uncommitted.
+
+## Tissue Cohort Discovery — query comparison
+
+The screenshots and CSVs come from the original Shiny UI and server in
+[iankuys/tissue-repo-discovery](https://github.com/iankuys/tissue-repo-discovery/tree/47b4acac1cc3b3ec5d0da6e27ae71d04ec48acc1).
+The local harness supplied the same 280 generated rows (R seed 3176) as CSV and
+JSON through a replacement get_data function. It skipped REDCap credentials,
+network calls and hosting setup. Every identifier and value is synthetic.
+
+- The Work thumbnail (tissue-preview.webp) and project cover (tissue-shiny.webp)
+  show the same two-filter query at 1100 × 880 and 1280 × 780 CSS pixels,
+  respectively. Both are 2× Chromium captures encoded as lossless WebP.
+- The age chart (tissue-age-bands.webp) is the original plot_age_count element
+  with the full age range selected. It shows the initial fixture.
+- The interactive table is a portfolio comparison of four CSV downloads from
+  Shiny. It uses one scale across selections, with 55 records as the maximum.
+  The R application itself rescales its ggplot2 chart for each query.
+
+All four runs used the complete 2014–2023 case-year range. With only the year
+criterion, the original get_common_records function has fewer than two tables
+to join. For the baseline, age was enabled across its full range (23 to 90+),
+including every generated ID.
+
+| CSV suffix | Age selected | Sex selected | Unique records |
+| --- | --- | --- | ---: |
+| all | Full range | Any | 280 |
+| age | 81–89 | Any | 113 |
+| female | Disabled | Female | 145 |
+| both | 81–89 | Female | 54 |
+
+Each tissue-synthetic-*.csv is the unchanged download for that selection.
+The capture check compared the ID sets, field values and case-year counts
+with direct filters on the generated rows. The catalogue test checks the
+yearly totals and the intersection of the single-filter ID sets against
+the combined export.
+
+A separate shiny::testServer run changed the first synthetic record from 78
+to 80 with the full age range selected. In get_age_count the 70–80 band stayed
+at 62 and the 80–90 band rose from 113 to 114. Both endpoints are inclusive.
+Summing the bars gave 281 while get_age still returned 280 rows. This test
+did not change the underlying app, screenshots or any downloadable data.
+
+An independent R count of the same edited ages with half-open intervals gave
+61 records aged 70–79 and 114 aged 80–89, restoring the original total.
+The comparison can be checked with the full-range synthetic CSV in R.
+
+```r
+rows <- read.csv("public/projects/evidence/tissue-synthetic-all.csv")
+stopifnot(rows$age[rows$record_id == "SYNTHETIC-0001"] == 78)
+rows$age[rows$record_id == "SYNTHETIC-0001"] <- 80
+edges <- c(seq(0, 90, 10), Inf)
+inclusive <- mapply(function(lo, hi) sum(rows$age >= lo & rows$age <= hi),
+                    head(edges, -1), tail(edges, -1))
+exclusive <- table(cut(rows$age, breaks = edges, right = FALSE))
+stopifnot(sum(inclusive) == 281, sum(exclusive) == 280,
+          exclusive[8] == 61, exclusive[9] == 114)
+```

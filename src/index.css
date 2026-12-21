@@ -794,6 +794,82 @@ button.text-button:hover {
 .project-reading p + p {
   margin-top: 18px;
 }
+.cohort-figure {
+  margin-top: 24px;
+  font-variant-numeric: tabular-nums;
+  border-block: 1px solid var(--rule);
+}
+.cohort-controls,
+.cohort-figure figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.cohort-controls {
+  padding: 8px 0;
+}
+.cohort-controls label {
+  min-height: 44px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+.cohort-controls input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.cohort-controls output {
+  font: 1rem/1.6 var(--serif);
+  font-variant-numeric: tabular-nums;
+  min-width: 8.9em;
+  text-align: right;
+  margin-left: auto;
+}
+.cohort-figure table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+}
+.cohort-figure th,
+.cohort-figure td {
+  font-weight: 400;
+  padding: 3px 0;
+}
+.cohort-figure th:first-child {
+  text-align: left;
+}
+.cohort-figure thead,
+.cohort-figure td:last-child,
+.cohort-figure figcaption {
+  color: var(--muted);
+}
+.cohort-figure th:last-child {
+  min-width: 3em;
+}
+.cohort-figure td[aria-hidden] {
+  width: 100%;
+  padding-inline: 16px;
+}
+.cohort-bar {
+  height: 10px;
+  background: var(--rule);
+}
+.cohort-bar > div {
+  background: var(--accent);
+  height: 100%;
+}
+.cohort-figure figcaption {
+  justify-content: space-between;
+  padding: 14px 0;
+}
+.cohort-figure a {
+  color: var(--accent);
+}
 .project-tools {
   border-top: 1px solid var(--rule);
   margin-top: 40px;

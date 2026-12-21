@@ -712,74 +712,68 @@ export const projects = [
     "RS-02",
     2023,
     "Tissue Cohort Discovery",
-    "An R Shiny research tool connecting REDCap reports to reactive cohort selection, record-ID joins, distribution plots, and CSV export.",
+    "At UCI MIND, I built an R Shiny app that lets researchers filter REDCap reports and export tissue repository records that meet a study’s criteria.",
     ["Scientific software", "Data analysis"],
     ["Web", "Data"],
     "UCI MIND · research software",
     [
       {
-        "title": "Cohort discovery for tissue research",
-        "body": [
-          "At UCI MIND, I built an R Shiny application connected to the tissue repository’s REDCap records. The application brings cohort selection, summary statistics, and export into one research interface: users can choose demographic, diagnostic, and specimen-related criteria, inspect the resulting records, and carry the selected identifiers into subsequent repository work.",
-          "The interface exposes age at death, sex, race, ethnicity, case year, neuropathological diagnosis, APOE, UDS primary diagnosis, and UDS syndrome. Optional ranges cover postmortem interval, CSF, plasma, serum, CDR, and CDR sum."
-        ]
+        title: "Which records match both filters?",
+        body: [
+          "Of 280 synthetic records, 113 had an age at death of 81–89 and 145 listed sex as female. The two groups shared 54 record IDs.",
+          "Toggle either filter to compare four exports from the original app on a fixed scale.",
+        ],
+        cohorts: {
+          all: {
+            counts: [14, 8, 15, 24, 18, 33, 33, 42, 38, 55],
+            url: "/projects/evidence/tissue-synthetic-all.csv",
+          },
+          age: {
+            counts: [5, 3, 7, 10, 8, 13, 15, 15, 13, 24],
+            url: "/projects/evidence/tissue-synthetic-age.csv",
+          },
+          female: {
+            counts: [4, 2, 7, 18, 6, 18, 17, 26, 21, 26],
+            url: "/projects/evidence/tissue-synthetic-female.csv",
+          },
+          both: {
+            counts: [1, 1, 3, 8, 2, 6, 7, 8, 8, 10],
+            url: "/projects/evidence/tissue-synthetic-both.csv",
+          },
+        },
       },
       {
-        "title": "From REDCap reports to query controls",
-        "body": [
-          "A data-access function sends a form-encoded POST request to a configured REDCap report. CSV output initializes the interface’s available values, while JSON records feed the server’s selection functions. The application therefore builds much of its query vocabulary from the repository report rather than requiring users to enter database field values manually.",
-          "The control-building code derives categorical choices and numeric ranges from report columns. It presents blank sex and race values as Unknown, groups ages of 90 and above under a 90+ choice, and removes blank or N/A entries from several range controls. These transformations connect the report’s stored representation to the values shown in the interface."
-        ]
+        title: "From a REDCap report to a cohort",
+        body: [
+          "A researcher might need records with a particular neuropathological diagnosis, a short postmortem interval and enough stored plasma for a study. I built the controls from the report’s CSV columns so the choices reflect the values in the repository. The app reads the same report as JSON when it evaluates a query.",
+          "I wrote a reactive expression for each filter. It returns the matching record IDs alongside the field it tested. The age filter includes both endpoints. The diagnosis filter first splits a record’s comma-separated codes so a single diagnosis can match a record with several codes.",
+          "The server combines nonempty result tables with successive inner joins on record_id, keeping the IDs they share. The joined table supplies the count, the ggplot2 chart and the CSV download. I checked all four exports against the synthetic input, comparing individual IDs and the counts for each year.",
+        ],
       },
       {
-        "title": "Reactive selection and record joins",
-        "body": [
-          "Each criterion has a Shiny reactive function that reads the relevant controls, selects matching report records, and returns a small table keyed by record_id. Numeric criteria use interval comparisons; categorical criteria use membership checks. Neuropathological diagnosis handling also splits comma-separated codes before checking selected values.",
-          "A combined-cohort reactive expression collects non-empty criterion tables and repeatedly merges them on record_id. This makes identity the link between demographic, clinical, and specimen selections while retaining the selected fields in the merged table. Alongside that table, the function constructs a readable description of the contributing criteria. Individual count outputs let users inspect matches before examining the combined result."
-        ]
+        title: "What happens at age 80?",
+        body: [
+          "The age chart counts records before applying the other filters. Its bars add up to 280 in the demo, where no age falls exactly on a decade boundary.",
+          "I changed one age from 78 to 80 in a separate test. The bars now summed to 281 because the 70–80 and 80–90 bands both included 80.",
+          "I repeated the count in R with each band including its lower endpoint and excluding its upper one. Age 80 landed in just the second band, and the total returned to 280.",
+        ],
+        figureIndex: 1,
       },
-      {
-        "title": "Distributions and export",
-        "body": [
-          "The combined-cohort table drives its record count, criteria description, ggplot2 distribution, and CSV download handler. Its plot chooses case year when that column is available, with race and sex as fallback categories. Separately enabled views summarize the selected age interval and case-year range before the criteria are joined, giving context for the combined cohort.",
-          "The export handler writes the merged cohort table to a date-stamped CSV. That preserves record_id and the included criterion fields, connecting visual exploration to concrete records that can be identified in the repository."
-        ]
-      },
-      {
-        "title": "Research workflow and demonstration",
-        "body": [
-          "The engineering focus is the connection between a research data source, reactive query state, and interpretable outputs. Controls, per-criterion counts, a shared cohort table, and export make the selection process visible within the application. The portfolio captures run the original interface against 280 synthetic demonstration records; the displayed values are separate from the repository’s participant data."
-        ]
-      }
     ],
-    [
-      "Repository records",
-      "Reactive cohort filters",
-      "Distributions",
-      "Identifier export",
-    ],
+    ["REDCap report", "Reactive filters", "Join on record_id", "Cohort export"],
     {
-      tech: [
-      "R",
-      "Shiny",
-      "REDCap API",
-      "ggplot2",
-      "tidyverse",
-      "data.table",
-      "shinyWidgets"
-    ],
+      tech: ["R", "Shiny", "REDCap API", "ggplot2", "data.table", "shinyWidgets"],
       figures: [
         {
-          src: "/projects/evidence/tissue-cohort-selection.jpg",
-          alt: "The original Tissue Repository Discovery interface with cohort filters and a case-year distribution for synthetic records.",
-          caption:
-            "Original R Shiny interface running on synthetic records, with a selected cohort and its case-year distribution.",
+          src: "/projects/evidence/tissue-shiny.webp",
+          thumbnailSrc: "/projects/evidence/tissue-preview.webp",
+          alt: "The Shiny app with ages 81 to 89 and Female selected. The case-year chart shows 54 matches across 2014 to 2023.",
+          caption: "Ages 81–89 and sex recorded as female. The Shiny app returns 54 of 280 synthetic records.",
         },
         {
-          src: "/projects/evidence/tissue-distributions.jpg",
-          alt: "Common-cohort and overall-age distribution plots in the original Shiny interface.",
-          caption:
-            "Cohort and age distributions computed by the original Shiny server using local synthetic records.",
+          src: "/projects/evidence/tissue-age-bands.webp",
+          alt: "Age distribution for 280 synthetic records. The largest band, 80 to 90, contains 113 records.",
+          caption: "The original ggplot2 age chart before the boundary test. The 80–90 band contains 113 synthetic records.",
         },
       ],
     },

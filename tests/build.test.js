@@ -51,7 +51,10 @@ test("all figures, recordings, study downloads and CV exist in production assets
     "/ianku/resume.pdf",
     ...projects.flatMap((p) => (p.downloads ?? []).map((d) => d.url)),
     ...projects.flatMap((p) =>
-      p.figures.flatMap((f) => [f.src, f.video, f.animation].filter(Boolean)),
+      p.blocks.flatMap((b) => Object.values(b.cohorts ?? {}).map((c) => c.url)),
+    ),
+    ...projects.flatMap((p) =>
+      p.figures.flatMap((f) => [f.src, f.thumbnailSrc, f.video, f.animation].filter(Boolean)),
     ),
   ]);
   for (const path of paths)
