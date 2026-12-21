@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 576" width="1440" height="1152" role="img" aria-labelledby="title desc">
+  <title id="title">BERT for five-class sentiment classification</title>
+  <desc id="desc">In the example “Shops reopen today”, WordPiece splits reopen into re and ##open. The attention mask excludes both padding positions. Twelve BERT layers produce a contextual representation. The classification head projects the pooled CLS vector to five logits, one per sentiment. Connections illustrate the architecture, not measured attention weights.</desc>
+  <defs>
+    <style>
+      text{font-family:"Times New Roman","Liberation Serif",serif;fill:#192e40;text-anchor:middle;font-size:18px}
+      .section{font-weight:bold;font-size:22px;text-anchor:start}
+      .label{font-weight:bold;text-anchor:start}
+      .head{font-weight:bold;font-size:19px}
+      .rule{stroke:#8c9fac;stroke-width:1;fill:none}
+      .caption{text-anchor:start;font-size:18px}
+      .italic{font-style:italic}
+      .id{font-size:16px;font-family:Consolas,"Liberation Mono",monospace}
+      .gray{fill:#5d696e}
+      .attn{fill:none;stroke:#426f93;stroke-width:1;stroke-opacity:.56}
+      .link{fill:none;stroke:#365874;stroke-width:1.6;marker-end:url(#arrow)}
+      .word{fill:#e4eff8;stroke:#7296b1}
+      .piece{fill:#fae9d4;stroke:#b07742}
+      .cls{fill:#cce7dc;stroke:#31765f}
+      .pad{fill:#f5f5f4;stroke:#939d9e;stroke-dasharray:4 3}
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 1L9 5 0 9Z" fill="#365874"/></marker>
+    <rect id="token" width="65" height="34" rx="3"/>
+    <g id="row">
+      <rect width="90" height="15" rx="1.5"/>
+      <path d="M15 0v15m15 0V0m15 0v15m15 0V0m15 0v15" stroke-width=".8"/>
+    </g>
+    <g id="units" stroke="#32618a" fill="#f8fbfd" stroke-width="1.6">
+      <circle cy="0" r="4.5"/><circle cy="15" r="4.5"/><circle cy="30" r="4.5"/>
+      <circle cy="45" r="4.5"/><circle cy="60" r="4.5"/><circle cy="75" r="4.5"/>
+    </g>
+  </defs>
+  <rect width="720" height="576" fill="#fff"/>
+  <text x="28" y="36" class="section">(a) WordPiece tokenization</text>
+  <path class="rule" d="M302 29H489"/>
+  <text x="692" y="36" class="italic" style="text-anchor:end;font-size:20px">“Shops reopen today”</text>
+  <g class="label">
+    <text x="28" y="82" class="label">Token</text>
+    <text x="28" y="118" class="label">Token ID</text>
+    <text x="28" y="151" class="label">Mask</text>
+  </g>
+  <g transform="translate(0 59)">
+    <use x="134" xlink:href="#token" class="cls"/>
+    <use x="204" xlink:href="#token" class="word"/>
+    <use x="274" xlink:href="#token" class="piece"/>
+    <use x="344" xlink:href="#token" class="piece"/>
+    <use x="414" xlink:href="#token" class="word"/>
+    <use x="484" xlink:href="#token" class="word"/>
+    <use x="554" xlink:href="#token" class="pad"/>
+    <use x="624" xlink:href="#token" class="pad"/>
+  </g>
+  <g transform="translate(166 82)">
+    <text font-weight="bold">[CLS]</text><text x="70">shops</text><text x="140">re</text><text x="210">##open</text>
+    <text x="280">today</text><text x="350">[SEP]</text><text x="420" class="gray">[PAD]</text><text x="490" class="gray">[PAD]</text>
+  </g>
+  <text y="118" class="id"><tspan x="166">101</tspan><tspan x="236">7340</tspan><tspan x="306">2128</tspan><tspan x="376">26915</tspan><tspan x="446">2651</tspan><tspan x="516">102</tspan><tspan x="586" class="gray">0</tspan><tspan x="656" class="gray">0</tspan></text>
+  <rect x="134" y="132" width="415" height="27" rx="2" fill="#e1f1eb"/>
+  <rect x="554" y="132" width="135" height="27" rx="2" fill="#f1f1ef"/>
+  <text y="151" class="id"><tspan x="166">1</tspan><tspan x="236">1</tspan><tspan x="306">1</tspan><tspan x="376">1</tspan><tspan x="446">1</tspan><tspan x="516">1</tspan><tspan x="586" class="gray">0</tspan><tspan x="656" class="gray">0</tspan></text>
+
+  <text x="28" y="202" class="section">(b) BERT encoder and sentiment head</text>
+  <path class="rule" d="M408 195H692"/>
+  <text x="81" y="242" class="head">Embeddings</text>
+  <text x="253" y="242" class="head">12 layers</text>
+  <text x="410" y="242" class="head">Pooled [CLS]</text>
+  <text x="584" y="242" class="head">Five logits</text>
+  <g transform="translate(36 264)">
+    <use xlink:href="#row" class="cls"/>
+    <use y="20" xlink:href="#row" class="word"/>
+    <use y="40" xlink:href="#row" class="piece"/>
+    <use y="60" xlink:href="#row" class="piece"/>
+    <use y="80" xlink:href="#row" class="word"/>
+    <use y="100" xlink:href="#row" class="word"/>
+    <use y="120" xlink:href="#row" class="pad"/>
+    <use y="140" xlink:href="#row" class="pad"/>
+  </g>
+  <path class="link" d="M131 342H164"/>
+  <g stroke="#426987" stroke-width="1.25">
+    <rect x="182" y="253" width="155" height="157" rx="3" fill="#c6dcea"/>
+    <rect x="176" y="259" width="155" height="157" rx="3" fill="#e1eef6"/>
+    <rect x="170" y="265" width="155" height="157" rx="3" fill="#f7fafc"/>
+  </g>
+  <text x="247" y="289">Self-attention</text>
+  <g transform="translate(193 305)">
+    <path class="attn" d="M0 0H109M0 0L109 15M0 0L109 30M0 0L109 45M0 0L109 60M0 0L109 75
+      M0 15L109 0M0 15H109M0 15L109 30M0 15L109 45M0 15L109 60M0 15L109 75
+      M0 30L109 0M0 30L109 15M0 30H109M0 30L109 45M0 30L109 60M0 30L109 75
+      M0 45L109 0M0 45L109 15M0 45L109 30M0 45H109M0 45L109 60M0 45L109 75
+      M0 60L109 0M0 60L109 15M0 60L109 30M0 60L109 45M0 60H109M0 60L109 75
+      M0 75L109 0M0 75L109 15M0 75L109 30M0 75L109 45M0 75L109 60M0 75H109"/>
+    <use xlink:href="#units"/><use x="109" xlink:href="#units"/>
+    <circle cx="109" r="4.5" fill="#377961" stroke="#225c49"/>
+  </g>
+  <text x="247" y="410">Feed-forward</text>
+  <path class="link" d="M342 342H390"/>
+  <g stroke="#31765f" fill="#d5ede3" stroke-width="1.25">
+    <rect x="396" y="275" width="28" height="133" rx="2"/>
+    <path d="M396 294h28m0 19h-28m0 19h28m0 19h-28m0 19h28m0 19h-28"/>
+  </g>
+  <g class="link"><path d="M429 342L500 271"/><path d="M429 342L500 307"/><path d="M429 342H500"/><path d="M429 342L500 377"/><path d="M429 342L500 413"/></g>
+  <g stroke-width="1.4">
+    <circle cx="511" cy="271" r="7" fill="#ba603d" stroke="#90462a"/>
+    <circle cx="511" cy="307" r="7" fill="#f2c8ac" stroke="#bb744c"/>
+    <circle cx="511" cy="342" r="7" fill="#eeeae0" stroke="#827968"/>
+    <circle cx="511" cy="377" r="7" fill="#b6d4eb" stroke="#5f8baa"/>
+    <circle cx="511" cy="413" r="7" fill="#437ca9" stroke="#255779"/>
+  </g>
+  <text style="text-anchor:start"><tspan x="527" y="277">Extremely negative</tspan><tspan x="527" y="313">Negative</tspan><tspan x="527" y="348">Neutral</tspan><tspan x="527" y="383">Positive</tspan><tspan x="527" y="419">Extremely positive</tspan></text>
+  <g font-style="italic">
+    <text x="81" y="458">L × 768</text>
+    <text x="249" y="458">12 heads per layer</text>
+    <text x="410" y="458">768 features</text>
+    <text x="585" y="458">ŷ = arg maxₖ zₖ</text>
+  </g>
+  <path class="rule" d="M28 481H692"/>
+  <text x="28" y="513" class="caption"><tspan font-weight="bold">Fig. 1.</tspan><tspan font-style="italic"> Five-class sentiment classification.</tspan> The mask excludes padding from</text>
+  <text x="28" y="540" class="caption">attention. The classifier selects the largest logit for each tweet.</text>
+</svg>

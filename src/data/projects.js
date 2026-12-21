@@ -222,43 +222,41 @@ export const projects = [
     "AI-03",
     2023,
     "NLP & ML Experiments",
-    "Python experiments in five-class BERT sentiment classification, word-frequency decision trees, and linear regression, with archived model and error-analysis outputs.",
+    "Five-class tweet sentiment classification with BERT, an error analysis of a 283-node email decision tree, and linear regression on tabular data.",
     ["Machine learning", "Data analysis"],
     ["Experiment", "Data"],
     "Machine learning studies",
     [
       {
-        "title": "Tasks and data",
+        "title": "Fine-tuning BERT for sentiment",
         "body": [
-          "This archive explores how different model families work with text and structured data. Its studies classify the sentiment of COVID-related tweets, predict email spam labels from supplied word counts, and fit relationships between individual numeric variables. The emphasis is on the complete path from a CSV dataset to a model, predictions, an evaluation calculation, and an inspectable output.",
-          "The checked datasets include 5,172 email records with 3,000 word columns, 205 car records, and 768 diabetes records. These are separate experiments with different targets and data representations; their results do not form a shared leaderboard."
+          "I used bert-base-uncased to classify COVID-related tweets on a five-point scale from extremely negative to extremely positive. WordPiece can split a single word into several tokens. In the example above, “reopen” becomes “re” and “##open”. Each token has an integer ID, and an attention mask marks the padding positions.",
+          "The classifier maps the pooled [CLS] representation to five logits. The training loop updates the encoder and classification head together using AdamW, a learning rate of 2 × 10⁻⁵, batches of 32 and three epochs.",
+          "After each epoch, the script selects the largest logit and computes mean squared error on the test file using class IDs 0 through 4. A prediction two categories away contributes four times the error of a one-category miss. The archive contains the training code and labeled tweets, but no saved predictions or trained weights."
         ]
       },
       {
-        "title": "Transformer sentiment classification",
+        "title": "How much text fits in 100 tokens?",
+        "figureIndex": 1,
         "body": [
-          "The NLP pipeline loads the supplied training and test CSVs, removes rows without sentiment labels, and maps five ordered categories from Extremely Negative to Extremely Positive onto integer targets. A bert-base-uncased tokenizer adds special tokens, truncates sequences to at most 100 tokens, pads batches of encoded text, and produces token IDs and attention masks.",
-          "PyTorch TensorDataset and DataLoader objects feed a pretrained BertForSequenceClassification model with five output labels. The training configuration uses batches of 32, AdamW with a learning rate of 2e-5, and three epochs. Each step clears gradients, computes the model loss, backpropagates, and updates model parameters. Evaluation switches to inference mode and selects the largest logit as the predicted class."
+          "The original script uses random seed 42 to select 32,925 of the 41,157 labeled training tweets. It sets aside the other 8,232 and evaluates on a separate file of 3,798 tweets.",
+          "Before padding or truncation, 370 training tweets and 40 test tweets exceeded 100 WordPiece tokens, including [CLS] and [SEP]. That’s about 1.1% of each split. The most common label changes from positive in training to negative in the test set."
         ]
       },
       {
-        "title": "Email classification and tree structure",
+        "title": "Where the email decision tree makes mistakes",
+        "figureIndex": 2,
         "body": [
-          "The email experiment separates the Prediction target from the encoded feature matrix and uses a 70/30 train/test split. A scikit-learn decision tree learns feature thresholds that partition emails into the two stored classes. A second loop fits trees with maximum depths from one through ten and prints test accuracy for each depth, exposing the relationship between model complexity and the chosen split.",
-          "Graphviz exports retain feature names, thresholds, Gini impurity, sample counts, and class counts at each node. The figures show the archived tree in full and through depth four, allowing a reader to inspect learned decisions rather than see only a final score."
+          "The email study used 5,172 records with 3,000 word counts per message. Recreating the 70/30 split with random seed 42 made it possible to trace each email through the saved Graphviz tree. The class counts for the 3,620 training emails matched the export at all 283 nodes.",
+          "The tree classified 1,431 of 1,552 held-out emails correctly (92.2%). It missed 61 of 1,097 class 0 emails and 60 of 455 class 1 emails. With nearly equal error counts, the smaller class had more than twice the error rate (13.2% versus 5.6%).",
+          "The original preprocessing also one-hot encoded each email’s unique identifier. Seven splits used these identifiers, which can isolate individual training examples. A follow-up experiment would drop that column and measure how much the tree changes."
         ]
       },
       {
         "title": "Regression and error measurement",
         "body": [
-          "Three univariate linear-regression routines fit BMI against blood pressure, car length against price, and car width against price. Each reshapes one predictor and one target into numeric arrays and uses an 80/20 split with a fixed random seed. The scripts report the fitted coefficient, intercept, and training R², then calculate MAE, MSE, and RMSE on test predictions.",
-          "Matplotlib saves the original scatter plots and fitted lines. These outputs make the fitted association visible alongside the spread of observations; the car-length figure on this page is an original archived output."
-        ]
-      },
-      {
-        "title": "Training and evaluation boundaries",
-        "body": [
-          "The BERT loop calculates MSE over the integer sentiment-label IDs after each epoch on the supplied test file. The tree study reports test accuracy, while regression reports training R² and separate test errors. These different calculations answer different questions and should be read with their corresponding tasks and splits. The portfolio retains the original artifacts; no models were retrained for these figures."
+          "The regression experiments fit three single-variable models using 205 car records and 768 diabetes records. Two models predict car price from length or width. The third examines the relationship between BMI and blood pressure.",
+          "Each model uses an 80/20 split and reports the slope, intercept and training R² alongside test errors measured by MAE, MSE and RMSE. The original Matplotlib figure below shows the spread of car prices around the fitted line for length."
         ]
       }
     ],
@@ -268,31 +266,66 @@ export const projects = [
       "BERT / trees / regression",
       "Plots & predictions",
     ],
-    { tech: [
-      "Python",
-      "PyTorch",
-      "Hugging Face Transformers",
-      "scikit-learn",
-      "pandas",
-      "NumPy",
-      "Matplotlib",
-      "Graphviz"
-    ],
+    {
+      tech: [
+        "Python",
+        "PyTorch",
+        "Hugging Face Transformers",
+        "scikit-learn",
+        "pandas",
+        "NumPy",
+        "Matplotlib",
+        "Graphviz"
+      ],
+      sources: [
+        {
+          label: "Sentiment training and evaluation code",
+          url: "https://github.com/iankuys/nlp-and-ml-experiments/blob/5032e19c0c344621f4616ce6ae5c1cb081a90ed8/main.py#L231-L356",
+          public: true,
+        },
+        {
+          label: "Archived Graphviz decision tree",
+          url: "https://github.com/iankuys/nlp-and-ml-experiments/blob/5032e19c0c344621f4616ce6ae5c1cb081a90ed8/decision_tree",
+          public: true,
+        },
+        {
+          label: "Source repository and datasets",
+          url: "https://github.com/iankuys/nlp-and-ml-experiments",
+          public: true,
+        },
+      ],
+      yearNote: "The project dates to 2023. Figures 2 and 3 use the archived datasets and decision tree to reconstruct the distributions and test results for this case study. Neither model was retrained.",
+      thumbnailIndex: 1,
       figures: [
         {
+          "src": "/projects/evidence/ml-bert.svg",
+          "alt": "The example splits reopen into re and ##open. The mask excludes two padding tokens. Twelve BERT layers produce a pooled 768-feature representation for five sentiment logits.",
+          "caption": "The example shows eight token positions for clarity. The training script allows up to 100, including [CLS] and [SEP]."
+        },
+        {
+          "src": "/projects/evidence/ml-corpus.svg",
+          "alt": "Training and test tweets have median lengths of 55 and 59 tokens. Positive is the largest training class at 27.7%. Negative leads the test file at 27.4%.",
+          "caption": "Tweet lengths and sentiment labels across 32,925 training examples and 3,798 test examples."
+        },
+        {
+          "src": "/projects/evidence/ml-email-evaluation.svg",
+          "alt": "The email tree predicts class 0 for 1,036 of 1,097 true class 0 records and class 1 for 395 of 455 true class 1 records. Median paths take 8 and 18 decisions respectively.",
+          "caption": "The matrix shows counts and percentages within each true class. The curves show the share of emails that reach a leaf within a given number of decisions."
+        },
+        {
           "src": "/projects/evidence/ml-classifier-tree.svg",
-          "alt": "Top four depths of the original archived email-classification decision tree, retaining its feature splits and class counts.",
-          "caption": "Archived email-classification tree, displayed through depth 4 for readability. Original stored splits and counts; no new training or evaluation run."
+          "alt": "The root tests the word enron, followed by splits on ali, http and other features through depth four.",
+          "caption": "The first four levels below the root retain the original thresholds, Gini impurity and class counts."
         },
         {
           "src": "/projects/evidence/ml-decision-tree.webp",
           "alt": "The complete archived email-classification decision tree.",
-          "caption": "Full tree rendered from the original archived decision_tree.pdf. This is implementation evidence from a learning experiment."
+          "caption": "All 283 nodes of the archived email classifier, rendered from the original Graphviz PDF."
         },
         {
           "src": "/projects/evidence/ml-regression.png",
           "alt": "Original car-length versus price scatter plot with its fitted regression line.",
-          "caption": "Original regression output archived with the project. It has not been rerun or presented as a new research result."
+          "caption": "Car length and price with the original least-squares regression line."
         }
       ],
     },

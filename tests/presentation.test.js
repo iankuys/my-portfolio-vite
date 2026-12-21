@@ -93,6 +93,34 @@ test("LinkedIn previews the ReAct loop and opens on the extraction sequence", ()
   );
 });
 
+test("ML previews the tweet data and separates BERT inputs from email tree results", () => {
+  const files = [
+    "bert.svg", "corpus.svg", "email-evaluation.svg",
+    "classifier-tree.svg", "decision-tree.webp", "regression.png",
+  ].map((name) => "/projects/evidence/ml-" + name);
+  for (const url of ["/", "/work", "/work?field=Machine%20learning"]) {
+    const row = render(url).match(/data-project-slug="ml-experiments"[^]*?<\/li>/)?.[0];
+    assert.ok(row?.includes(`src="${files[1]}"`), url);
+  }
+  const html = render("/work/ml-experiments");
+  const cover = html.match(/<figure class="project-cover">[^]*?<\/figure>/)?.[0];
+  assert.ok(cover?.includes(`src="${files[0]}"`));
+  const sections = html.split('<article class="project-reading">')[1].split("</article>")[0];
+  assert.deepEqual(
+    [...sections.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]),
+    files.slice(1, 3),
+  );
+  const email = sections.split("</section>").find((block) => block.includes(files[2]));
+  assert.match(email, /email/i);
+  assert.match(email, /1,552/);
+  assert.match(email, /92\.2%/);
+  const gallery = html.slice(html.indexOf('class="figure-grid"'));
+  assert.deepEqual(
+    [...gallery.matchAll(/<img\b[^>]*src="([^"]+)"/g)].map((m) => m[1]),
+    files,
+  );
+});
+
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");
