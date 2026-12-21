@@ -866,52 +866,66 @@ export const projects = [
     "EX-02",
     2021,
     "Space Hell",
-    "A C++/SFML bullet-hell simulation with vector-based projectile dynamics, hitbox collision detection, and state-driven enemy waves.",
-    "Interactive simulation · C++ / SFML",
+    "We built a bullet-hell game in C++ and SFML. I tracked 12 projectiles through 20 frames of gameplay to measure how the space between shots opens up.",
+    "Team project · C++ and SFML · Projectile motion",
     [
       {
-        "title": "Coordinating an interactive simulation",
-        "body": [
-          "Space Hell is a two-dimensional bullet-hell game built in C++ with SFML. Its main engineering problem is coordinating player input, moving enemies, many projectiles, collision response, and encounter progression inside a responsive visual loop. The Game class owns collections of enemies, player bullets, enemy bullets, and upgrades, along with the current wave, score, combo, and boss state.",
-          "The run loop processes window events, measures elapsed time, updates the game while the player remains alive, and renders the scene. Update routines handle mouse position, player control, enemy behavior, projectile movement, collisions, upgrade timers, and interface values. SFML supplies the window, graphics, input, and audio; the C++ logic defines how those resources participate in the game."
-        ]
+        title: "When does a gap open?",
+        body: [
+          "One enemy fires twelve shots at once. Close to the ship they form an almost solid ring. Farther out, the player can slip between them. The shots never turn or accelerate.",
+          "I went back to our recording and tracked one volley from 53.33 to 54.60 seconds. The distance between the two highlighted shots grew from 36.5 to 154.8 pixels. That measures the distance between their centers. To get through safely, the player’s hitbox still has to clear both projectiles.",
+        ],
+        volleySrc: "/projects/evidence/space-hell-volley.webp",
       },
       {
-        "title": "Projectile geometry and reusable patterns",
-        "body": [
-          "Aimed fire begins with the displacement from an enemy to the player, normalized into a direction vector. An atan2-derived angle orients the enemy sprite. The spread routine rotates the aim vector in both directions using sine and cosine, producing a center shot and two angled shots whose separation is controlled by a pattern parameter.",
-          "Radial fire generates twelve direction vectors at 30-degree intervals around a circle. Sequential wave fire retains a base aim direction and uses a shot counter to sweep through angular offsets. Cluster shots retain a target position and can burst into a radial pattern. These routines reuse a small set of geometric operations while varying texture, hitbox, projectile type, origin, speed, and angular offset."
-        ]
+        title: "Why the spacing grows",
+        body: [
+          "Our C++ firing routine starts at a chosen angle and adds 30° after each shot. The cosine and sine of that angle give the horizontal and vertical components of a unit vector. Each update moves the projectile three game units along that vector.",
+          "Neighboring shots and the launch point form an isosceles triangle. At radius r, the distance between the shots is 2r sin(15°), about 52% of the radius. Doubling the radius doubles the spacing.",
+          "I used OpenCV to find red projectiles at a common distance from the launch point, then sorted their centers clockwise. Across 240 measurements, the angles between neighboring shots ranged from 29.54° to 30.47°. The detector used color, size and distance from the center, leaving the angles free to vary.",
+        ],
       },
       {
-        "title": "Collision events and entity lifetimes",
-        "body": [
-          "Rectangular hitbox intersections detect contacts between player bullets and enemies, enemy bullets and the player, and the player and enemies. A hit can remove a projectile, reduce health, increase score, destroy an enemy, or trigger an upgrade drop. Enemy destruction increases the combo multiplier; damage to the player resets it and starts a temporary invulnerability interval.",
-          "Projectiles and enemies are stored in STL vectors and removed as their lifetimes end. Collision code therefore connects geometry to discrete state changes and collection updates. Direct intersection checks iterate over the relevant entity collections, so active entity counts determine how much pairwise collision work is performed during an update."
-        ]
+        title: "A video frame can span several updates",
+        body: [
+          "The recording samples the game 15 times per second. I measured the mean radius of the twelve shots in each frame and subtracted the previous frame’s radius. The radius grew by about 12 pixels in 13 of the 19 intervals. In the other six, it grew by either 9 or 15 pixels.",
+          "The recording can’t tell us how many simulation updates ran between frames. In the code, projectiles move once per update, while upgrades expire according to elapsed time. If the update rate drops by half, the shots cover half as much ground before the same upgrade expires.",
+        ],
+        figureIndex: 1,
       },
       {
-        "title": "Wave progression and timing",
-        "body": [
-          "A current-wave switch dispatches ten staged wave routines followed by a boss encounter. Enemy types select different movement and firing behavior, while boss pattern routines change attacks and firing rates with boss state. Encounter sequencing and projectile construction are distinct parts of the code, allowing a common firing primitive to appear in different waves.",
-          "Timing combines measured elapsed time for upgrade lifetimes with counters advanced by individual updates for other mechanics, including player invulnerability. The archived gameplay recording shows the interaction of these systems in motion. As a collaborative game project, Space Hell brings interactive geometry, event-driven state changes, and resource and entity management into one interactive application."
-        ]
-      }
+        title: "What I’d change",
+        body: [
+          "A hit costs one health point, resets the score multiplier and gives the player 70 updates of protection. At 60 updates per second that lasts about 1.17 seconds. At 30, it lasts 2.33 seconds.",
+          "I’d run motion, collision checks and damage timers on a fixed simulation step, then render independently. I’d test the change by replaying the same inputs at different rendering rates and comparing the update on which each hit occurs.",
+        ],
+      },
     ],
-    ["Input & entity state", "Projectile geometry", "Collision events", "Progression & rendering"],
+    ["Wave selection", "Projectile directions", "Position updates", "Hitbox intersections"],
     {
-      tech: [
-      "C++",
-      "SFML",
-      "STL"
-    ],
-      yearNote: "Collaborative C++/SFML game project, originally developed in 2021.",
+      tech: ["C++", "SFML", "Python", "OpenCV", "Matplotlib"],
+      yearNote: "We developed Space Hell as a team in 2021. I measured the volley later using the original gameplay recording. All pixel distances refer to this 960 × 714 recording.",
+      sources: [
+        { label: "Space Hell on GitHub", url: "https://github.com/iankuys/Space-Hell", public: true },
+        { label: "Radial firing routine in game.cpp", url: "https://github.com/iankuys/Space-Hell/blob/d29c6448d56b9bd3a093a426415acba2b7c1302a/groupGame/groupGame/game.cpp#L2068-L2080", public: true },
+        { label: "Movement per update in bullet.cpp", url: "https://github.com/iankuys/Space-Hell/blob/d29c6448d56b9bd3a093a426415acba2b7c1302a/groupGame/groupGame/bullet.cpp#L68-L72", public: true },
+      ],
+      downloads: [
+        { label: "Download the measurements and Python scripts (ZIP)", url: "/projects/evidence/space-hell-study.zip" },
+        { label: "Download the original gameplay recording (MP4)", url: "/projects/evidence/space-hell.mp4" },
+      ],
       figures: [
         {
           src: "/projects/evidence/space-hell-gameplay.webp",
-          alt: "Space Hell gameplay with the player ship, enemy ships, colored projectile patterns, and score display.",
-          caption: "Gameplay frame from the original Space Hell recording, showing enemy ships and projectile patterns.",
+          alt: "The player steers between red and green projectiles and fires toward the ships above.",
+          caption: "Original gameplay, 2021. The volley analyzed below starts near 0:53.",
           video: "/projects/evidence/space-hell.mp4",
+        },
+        {
+          src: "/projects/evidence/space-hell-steps.svg",
+          mobileSrc: "/projects/evidence/space-hell-steps-mobile.svg",
+          alt: "Across 19 intervals, the mean ring radius grows by about 9, 12 or 15 pixels. The last ten increments are all close to 12 pixels.",
+          caption: "Each point shows how much the ring grew since the previous video frame. Over the last ten intervals, the ring grew by 12.0 to 12.2 pixels per frame.",
         },
       ],
     },

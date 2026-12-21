@@ -57,6 +57,7 @@ for (const [path, title, summary] of [
 test("all figures, recordings, study downloads and CV exist in production assets", async () => {
   const paths = new Set([
     "/ianku/resume.pdf",
+    ...projects.flatMap((p) => p.blocks.map((b) => b.volleySrc).filter(Boolean)),
     ...projects.flatMap((p) => (p.downloads ?? []).map((d) => d.url)),
     ...projects.flatMap((p) =>
       p.blocks.flatMap((b) => Object.values(b.cohorts ?? {}).map((c) => c.url)),

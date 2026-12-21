@@ -65,6 +65,7 @@ button:disabled {
 }
 a:focus-visible,
 button:focus-visible,
+input:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
@@ -514,12 +515,14 @@ button.text-button:hover {
   min-height: 240px;
   object-fit: contain;
 }
+.project-cover:has(> video) {
+  max-width: 740px;
+  margin-inline: auto;
+}
 .project-cover > video {
   width: 100%;
-  max-height: 600px;
-  aspect-ratio: 16/10;
-  object-fit: contain;
-  background: var(--figure);
+  aspect-ratio: 960 / 714;
+  background: #000;
 }
 .project-cover:has(.cover-strip) {
   max-width: 850px;
@@ -633,6 +636,49 @@ button.text-button:hover {
 }
 .project-reading p + p {
   margin-top: 18px;
+}
+.volley-figure {
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--rule);
+}
+.volley-figure svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: #000;
+}
+.volley-readout,
+.volley-controls,
+.volley-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.volley-readout,
+.volley-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.volley-controls {
+  gap: 0 16px;
+  border-bottom: 1px solid var(--rule);
+  padding: 4px 0;
+}
+.volley-controls input,
+.volley-controls label {
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+.volley-controls [type="range"] {
+  min-width: 76px;
+  flex: 1;
+  height: 44px;
+}
+.volley-controls [type="checkbox"] {
+  width: 16px;
+  height: 16px;
 }
 .cohort-figure {
   margin-top: 24px;
@@ -1193,9 +1239,6 @@ button.text-button:hover {
     max-width: none;
     aspect-ratio: auto;
   }
-  .project-cover > video {
-    max-height: 450px;
-  }
   .project-reading {
     margin: 40px 0;
     font-size: 1rem;
@@ -1275,6 +1318,9 @@ button.text-button:hover {
 @media (max-width: 520px) {
   .work-sections {
     font-size: clamp(0.78rem, 3.6vw, 0.875rem);
+  }
+  .volley-readout {
+    font-size: 0.75rem;
   }
   .work-sections span {
     display: none;

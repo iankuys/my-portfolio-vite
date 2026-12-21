@@ -121,3 +121,22 @@ test("Tissue chart counts and the joined IDs match the synthetic Shiny exports",
   assert.deepEqual([ids.all.size, ids.age.size, ids.female.size, ids.both.size], [280, 113, 145, 54]);
   assert.deepEqual(ids.both, new Set([...ids.age].filter((id) => ids.female.has(id))));
 });
+
+test("Space Hell readouts and step counts match the recorded projectile centers", () => {
+  const data = JSON.parse(readFileSync(
+    new URL("../src/data/space-hell-volley.json", import.meta.url), "utf8",
+  ));
+  assert.deepEqual([data.first, data.fps, data.frames.length], [800, 15, 20]);
+  const steps = [];
+  for (const [index, { points, spacing, radius }] of data.frames.entries()) {
+    assert.equal(points.length, 12);
+    const cx = points.reduce((sum, [x]) => sum + x, 0) / points.length;
+    const cy = points.reduce((sum, [, y]) => sum + y, 0) / points.length;
+    const mean = points.reduce((sum, [x, y]) => sum + Math.hypot(x - cx, y - cy), 0) / points.length;
+    assert.ok(Math.abs(mean - radius) < 0.02);
+    const [[x1, y1], [x2, y2]] = points;
+    assert.ok(Math.abs(Math.hypot(x1 - x2, y1 - y2) - spacing) < 0.02);
+    if (index) steps.push(Math.round(radius - data.frames[index - 1].radius));
+  }
+  assert.deepEqual([9, 12, 15].map((step) => steps.filter((s) => s === step).length), [3, 13, 3]);
+});

@@ -278,3 +278,31 @@ test("Poker pairs the two river views and presents the local timing study before
   assert.match(article, /href="\/projects\/evidence\/poker-study.zip" download/);
   assert.deepEqual(images(html.slice(html.indexOf('class="figure-grid"'))), views);
 });
+
+test("About connects the current engineering role to the two research projects", () => {
+  const html = render("/about");
+  const intro = html.split('<section class="about-section">')[0];
+  assert.match(intro, /Archiboost AI/);
+  assert.match(intro, /multi-agent runtime/);
+  for (const slug of ["manual-segmentation", "tissue-cohort-discovery"])
+    assert.ok(intro.includes('href="/work/' + slug + '"'));
+  assert.doesNotMatch(html, /github\.com\/iankuys\/Archiboost/i);
+});
+
+test("Space Hell pairs the original recording with the measured volley and step chart", () => {
+  const prefix = "/projects/evidence/space-hell";
+  const row = render("/work").match(/data-project-slug="space-hell"[^]*?<\/li>/)[0];
+  assert.ok(row.includes(prefix + "-gameplay.webp"));
+  assert.ok(!render("/work").includes(prefix + "-volley.webp"));
+  const page = render("/work/space-hell");
+  assert.ok(page.includes('poster="' + prefix + '-gameplay.webp"'));
+  assert.ok(page.includes('src="' + prefix + '.mp4"'));
+  assert.ok(page.includes('href="' + prefix + '-volley.webp"'));
+  assert.match(page, /type="range" min="800" max="819" value="815"/);
+  const volley = page.split('class="project-inline volley-figure mono"')[1].split("</figure>")[0];
+  assert.equal(volley.match(/<circle /g)?.length, 12);
+  assert.ok(page.includes(prefix + "-steps-mobile.svg"));
+  assert.ok(page.includes(prefix + "-steps.svg"));
+  assert.ok(page.includes('href="' + prefix + '-study.zip" download'));
+  assert.ok(!render("/work/poker").includes("volley-figure"));
+});

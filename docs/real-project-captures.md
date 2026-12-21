@@ -221,3 +221,18 @@ Each combination occurred once in the seven-move sequence.
 The observations describe this scripted workload and polling schedule.
 They exclude redraw time and cannot establish Internet latency. The logs
 record socket operations and cannot identify TCP segment boundaries.
+
+## Space Hell — measured volley
+
+The Work thumbnail and cover poster still show the 25-second gameplay frame.
+The case study keeps the original recording and uses a separate sample from
+the same 960 × 714, 15 fps MP4 (SHA-256
+6f5244c5d82f4e69a98604c90fcba9801bce0ba842ceda3551ea3cbcc3c93ab8).
+The game was a 2021 team project. The frame measurements are a later
+portfolio analysis.
+
+- [Radial fire](https://github.com/iankuys/Space-Hell/blob/d29c6448d56b9bd3a093a426415acba2b7c1302a/groupGame/groupGame/game.cpp#L2068-L2080) emits 12 directions separated by 30 degrees at speed 3.
+- [Bullet movement](https://github.com/iankuys/Space-Hell/blob/d29c6448d56b9bd3a093a426415acba2b7c1302a/groupGame/groupGame/bullet.cpp#L68-L72) advances once per update. In game.cpp, lines 218–219 set the protection counter, line 307 advances it, lines 759–778 handle a hit and lines 2120–2143 pass elapsed time to upgrades.
+- Frames 800–819 (zero-based) show one complete volley. OpenCV finds red components by color and size. A manually estimated center is used to select a narrow ring. The analysis sorts the 12 centroids clockwise without imposing angular spacing. The readout uses mean radius and the distance between the rightmost projectile and its clockwise neighbor.
+- The WebP sheet contains the 20 original frames in four columns. The SVG overlay follows measured centers. The Matplotlib chart shows 19 changes in mean radius. These are video pixels per sampled interval. Neither engine frame rate nor collision clearance was measured.
+- Download the MP4 and [analysis ZIP](../public/projects/evidence/space-hell-study.zip) from the project page. README.md inside the ZIP documents the dependencies and commands for rebuilding the CSV, viewer data, frame sheet and desktop and mobile charts.

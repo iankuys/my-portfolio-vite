@@ -4,6 +4,7 @@ import { Link } from "../../lib/navigation.jsx";
 import { useNavigation } from "../../lib/navigation-context.js";
 import { ProjectImage } from "./Shared.jsx";
 import CohortFigure from "./CohortFigure.jsx";
+import VolleyFigure from "./VolleyFigure.jsx";
 import Lightbox from "./Lightbox.jsx";
 
 function FigureAnimation({ figure }) {
@@ -145,6 +146,7 @@ export default function Project({ project }) {
             {block.body.map((text, i) => (
               <p key={i}>{text}</p>
             ))}
+            {block.volleySrc && <VolleyFigure src={block.volleySrc} />}
             {block.cohorts && <CohortFigure cohorts={block.cohorts} />}
             {block.comparison && (
               <FigureComparison
