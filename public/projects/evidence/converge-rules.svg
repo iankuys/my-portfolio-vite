@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 576" width="1440" height="1152" role="img" aria-labelledby="title desc">
+  <title id="title">Converge · Reply eligibility across 4,096 synthetic inputs</title>
+  <desc id="desc">The priority rule accepts 38 of 64 Slack tag sets and 22 of 64 WhatsApp tag sets at high or urgent priority. A Slack subject containing DM qualifies at every priority. A spam or phishing flag vetoes every request.</desc>
+  <style>
+    text{font-family:"Times New Roman","Liberation Serif",serif;fill:#192e40;font-size:18px;text-anchor:middle}
+    .section{font-size:22px;font-weight:bold;text-anchor:start}
+    .start{text-anchor:start}
+    .head{font-weight:bold}
+    .row{font-size:18.5px;text-anchor:start;font-weight:bold}
+    .tag{font-size:16px}
+    .hit{font-size:16px;font-weight:bold;fill:#205c50}
+    .value{font-size:22px;font-weight:bold}
+    .white{fill:white}
+    .zero{fill:#52636e;font-size:20px}
+    .rule{stroke:#90a1ac;stroke-width:1;fill:none}
+    .note{font-size:17px;font-style:italic;fill:#3e5261}
+  </style>
+  <rect width="720" height="576" fill="#fff"/>
+  <text x="28" y="36" class="section">(a) Platform vocabularies</text>
+  <path class="rule" d="M282 29H692"/>
+  <text x="28" y="78" class="row">Slack</text>
+  <rect x="136" y="56" width="78" height="33" rx="3" fill="#d7ede4" stroke="#468779"/>
+  <text x="175" y="78" class="hit">meeting</text>
+  <rect x="219" y="56" width="65" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="251.5" y="78" class="tag">urgent</text>
+  <rect x="289" y="56" width="82" height="33" rx="3" fill="#d7ede4" stroke="#468779"/>
+  <text x="330" y="78" class="hit">question</text>
+  <rect x="376" y="56" width="69" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="410.5" y="78" class="tag">update</text>
+  <rect x="450" y="56" width="61" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="480.5" y="78" class="tag">social</text>
+  <rect x="516" y="56" width="49" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="540.5" y="78" class="tag">bug</text>
+  <rect x="570" y="56" width="122" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="631" y="78" class="tag">announcement</text>
+  <text x="28" y="122" class="row">WhatsApp</text>
+  <rect x="136" y="100" width="67.43" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="169.71" y="122" class="tag">family</text>
+  <rect x="208.43" y="100" width="57.43" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="237.14" y="122" class="tag">work</text>
+  <rect x="270.86" y="100" width="107.43" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="324.57" y="122" class="tag">appointment</text>
+  <rect x="383.29" y="100" width="95.43" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="431" y="122" class="tag">emergency</text>
+  <rect x="483.71" y="100" width="59.43" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="513.43" y="122" class="tag">social</text>
+  <rect x="548.14" y="100" width="80.43" height="33" rx="3" fill="#d7ede4" stroke="#468779"/>
+  <text x="588.36" y="122" class="hit">business</text>
+  <rect x="633.57" y="100" width="58.43" height="33" rx="3" fill="#f5f7f8" stroke="#c6d0d6"/>
+  <text x="662.79" y="122" class="tag">spam</text>
+  <text x="28" y="164" class="start">At high or urgent priority, the rule looks for <tspan font-style="italic">meeting, question, business</tspan> or <tspan font-style="italic">support</tspan>.</text>
+  <text x="28" y="190" class="start">Highlighted labels match the rule. Neither vocabulary includes <tspan font-style="italic">support</tspan>.</text>
+  <text x="28" y="233" class="section">(b) Draft requests per 64 tag sets</text>
+  <path class="rule" d="M347 226H692"/>
+  <text x="28" y="271" class="row">Platform</text>
+  <text x="184" y="271" class="head">Subject</text>
+  <text x="298" y="271" class="head">Low</text>
+  <text x="410" y="271" class="head">Medium</text>
+  <text x="522" y="271" class="head">High</text>
+  <text x="634" y="271" class="head">Urgent</text>
+  <text x="28" y="331" class="row">Slack</text>
+  <text x="184" y="309" class="">None</text>
+  <rect x="244" y="283" width="108" height="39" rx="0" fill="#f0f3f5" stroke="none"/>
+  <text x="298" y="310" class="zero">0</text>
+  <rect x="356" y="283" width="108" height="39" rx="0" fill="#f0f3f5" stroke="none"/>
+  <text x="410" y="310" class="zero">0</text>
+  <rect x="468" y="283" width="108" height="39" rx="0" fill="#3a729b" stroke="none"/>
+  <text x="522" y="310" class="value white">38</text>
+  <rect x="580" y="283" width="108" height="39" rx="0" fill="#3a729b" stroke="none"/>
+  <text x="634" y="310" class="value white">38</text>
+  <text x="184" y="352" class="">“DM”</text>
+  <rect x="244" y="326" width="108" height="39" rx="0" fill="#153e60" stroke="none"/>
+  <text x="298" y="353" class="value white">64</text>
+  <rect x="356" y="326" width="108" height="39" rx="0" fill="#153e60" stroke="none"/>
+  <text x="410" y="353" class="value white">64</text>
+  <rect x="468" y="326" width="108" height="39" rx="0" fill="#153e60" stroke="none"/>
+  <text x="522" y="353" class="value white">64</text>
+  <rect x="580" y="326" width="108" height="39" rx="0" fill="#153e60" stroke="none"/>
+  <text x="634" y="353" class="value white">64</text>
+  <text x="28" y="417" class="row">WhatsApp</text>
+  <text x="184" y="395" class="">None</text>
+  <rect x="244" y="369" width="108" height="39" rx="0" fill="#f0f3f5" stroke="none"/>
+  <text x="298" y="396" class="zero">0</text>
+  <rect x="356" y="369" width="108" height="39" rx="0" fill="#f0f3f5" stroke="none"/>
+  <text x="410" y="396" class="zero">0</text>
+  <rect x="468" y="369" width="108" height="39" rx="0" fill="#bddaea" stroke="none"/>
+  <text x="522" y="396" class="value">22</text>
+  <rect x="580" y="369" width="108" height="39" rx="0" fill="#bddaea" stroke="none"/>
+  <text x="634" y="396" class="value">22</text>
+  <text x="184" y="438" class="">“DM”</text>
+  <rect x="244" y="412" width="108" height="39" rx="0" fill="#f0f3f5" stroke="none"/>
+  <text x="298" y="439" class="zero">0</text>
+  <rect x="356" y="412" width="108" height="39" rx="0" fill="#f0f3f5" stroke="none"/>
+  <text x="410" y="439" class="zero">0</text>
+  <rect x="468" y="412" width="108" height="39" rx="0" fill="#bddaea" stroke="none"/>
+  <text x="522" y="439" class="value">22</text>
+  <rect x="580" y="412" width="108" height="39" rx="0" fill="#bddaea" stroke="none"/>
+  <text x="634" y="439" class="value">22</text>
+  <path class="rule" d="M28 281H240M28 367H240M28 453H240"/>
+  <text x="360" y="480" class="note">Each cell tests all subsets of zero to three labels with both risk flags off.</text>
+  <path class="rule" d="M28 498H692"/>
+  <text x="28" y="526" class="start"><tspan font-weight="bold">Fig. 2.</tspan><tspan font-style="italic"> Reply policy.</tspan> The rule requested a draft in 420 of 4,096 synthetic cases.</text>
+  <text x="28" y="551" class="start">The rule skipped all 3,072 cases with a spam or phishing flag.</text>
+</svg>

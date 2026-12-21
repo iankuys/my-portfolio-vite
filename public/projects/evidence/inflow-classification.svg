@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 576" width="1440" height="1152" role="img" aria-labelledby="title desc">
+  <title id="title">Inflow · Dual classification and the Temporal batch workflow</title>
+  <desc id="desc">In the main classifier path, the message, threat assessment and allowed tags guide one classification prompt. The model returns both sets of tags in JSON. The application checks each against its vocabulary. The separate batch endpoint starts a Temporal workflow, which groups up to five messages at a time. The classifier and save activities allow three attempts each, with different timeouts. This is a schematic of the configured call sequence.</desc>
+  <defs>
+    <style>
+      text{font-family:"Times New Roman","Liberation Serif",serif;fill:#1f292a;text-anchor:middle}
+      .sect{font-size:21px;font-weight:bold;text-anchor:start}
+      .head{font-size:19.5px;font-weight:bold}
+      .txt{font-size:17.5px}
+      .meta{font-size:16px;font-style:italic}
+      .cap{font-size:18.4px;text-anchor:start}
+      .line{stroke:#2b3434;stroke-width:1.35;fill:none}
+      .rule{stroke:#7f8c8c;stroke-width:.9;fill:none}
+      .life{stroke:#808784;stroke-width:1.05;stroke-dasharray:3.5 4;fill:none}
+      .call{stroke:#2b3434;stroke-width:1.4;fill:none;marker-end:url(#solid)}
+      .ret{stroke:#42494a;stroke-width:1.4;stroke-dasharray:5 3;fill:none;marker-end:url(#open)}
+      .personal{fill:#215c85}.enterprise{fill:#925127}
+    </style>
+    <marker id="solid" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0 1L10 5 0 9Z" fill="#2b3434"/></marker>
+    <marker id="open" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L10 6 1 11" fill="none" stroke="#42494a" stroke-width="1.45"/></marker>
+    <marker id="blue" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0 1L10 5 0 9Z" fill="#215c85"/></marker>
+    <marker id="ochre" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0 1L10 5 0 9Z" fill="#925127"/></marker>
+  </defs>
+  <rect width="720" height="576" fill="#fff"/>
+  <text x="28" y="37" class="sect">(a)  Dual classification</text><path class="rule" d="M239 30H692"/>
+  <g class="txt">
+    <text x="106" y="82">Message <tspan font-style="italic">m</tspan><tspan font-style="italic" dy="4" font-size="13">i</tspan></text>
+    <text x="106" y="116">Threat assessment</text>
+    <text x="106" y="150">Default + user tags</text>
+  </g>
+  <path class="line" d="M184 67H192V156H184"/>
+  <path class="call" d="M192 111H220"/>
+  <rect x="222" y="70" width="156" height="82" rx="2" stroke="#455451" stroke-width="1.35" fill="#f2f5f2"/>
+  <text x="300" y="95" class="head">Classifier</text>
+  <text x="300" y="117" style="font:15px Consolas,'Liberation Mono',monospace">gpt-3.5-turbo</text>
+  <text x="300" y="139" class="meta">JSON response</text>
+  <path d="M378 111H395C420 111 410 77 434 77H509" fill="none" stroke="#215c85" stroke-width="1.65" marker-end="url(#blue)"/>
+  <path d="M378 111H395C420 111 410 145 434 145H509" fill="none" stroke="#925127" stroke-width="1.65" stroke-dasharray="5 3" marker-end="url(#ochre)"/>
+  <text class="meta" x="467" y="108">Validate</text>
+  <text class="meta" x="467" y="126">tags</text>
+  <text x="606" y="72" class="head personal">Personal <tspan font-weight="normal" font-style="italic">P</tspan><tspan font-size="14" dy="4" font-style="italic" font-weight="normal">i</tspan></text>
+  <text x="606" y="94" class="meta">Important, Personal, …</text>
+  <text x="606" y="140" class="head enterprise">Enterprise <tspan font-weight="normal" font-style="italic">E</tspan><tspan font-size="14" dy="4" font-style="italic" font-weight="normal">i</tspan></text>
+  <text x="606" y="162" class="meta">Support, Billing, …</text>
+  <text x="28" y="208" class="sect">(b)  Temporal batch workflow</text>
+  <path class="rule" d="M302 201H692"/>
+  <g class="head">
+    <text x="86" y="244">FastAPI</text>
+    <text x="270" y="244">Workflow</text>
+    <text x="451" y="244">Classify</text>
+    <text x="628" y="244">Save</text>
+  </g>
+  <path class="line" d="M31 254H141M213 254H327M394 254H508M571 254H685"/>
+  <path class="life" d="M86 255V447M270 255V454M451 255V327M628 255V327"/>
+  <rect x="81" y="270" width="10" height="51" stroke="#313635" fill="#efeeea"/>
+  <rect x="265" y="287" width="10" height="164" stroke="#313635" fill="#efeeea"/>
+  <path class="call" d="M91 287H264"/><path class="ret" d="M265 313H92"/>
+  <text class="txt" x="178" y="280">Start batch</text><text class="txt" x="178" y="306">Workflow ID</text>
+  <rect x="147" y="327" width="534" height="113" fill="#f7f6f2" stroke="#939891" stroke-width="1"/>
+  <path d="M147 327H209V343L201 351H147Z" fill="#e8e6df" stroke="#939891"/>
+  <text x="176" y="344" style="font-size:16px;font-weight:bold">loop</text>
+  <path d="M265 327V440H275V327" fill="#efeeea" stroke="#313635"/>
+  <text class="txt" x="468" y="347" style="font-style:italic">For each message m<tspan dy="4" font-size="13">i</tspan><tspan dy="-4"> in batch B,  |B| ≤ 5</tspan></text>
+  <path class="life" d="M451 355V375 M451 399V404 M451 429V451 M628 327V420 M628 434V451"/>
+  <rect x="446" y="375" width="10" height="25" fill="#dae8f1" stroke="#2b5878"/>
+  <rect x="623" y="425" width="10" height="9" fill="#d5e7df" stroke="#355d50"/>
+  <path class="call" d="M275 375H445"/>
+  <text x="360" y="368" class="txt">Mail + groups</text>
+  <path class="ret" d="M446 400H276"/>
+  <text x="360" y="392" class="txt">(<tspan class="personal" font-style="italic">P</tspan><tspan class="personal" dy="4" font-style="italic" font-size="13">i</tspan><tspan dy="-4">, </tspan><tspan class="enterprise" font-style="italic">E</tspan><tspan class="enterprise" dy="4" font-style="italic" font-size="13">i</tspan><tspan dy="-4">)</tspan></text>
+  <path class="call" d="M275 425H622"/>
+  <text x="449" y="418" class="txt">Submit both label sets</text>
+  <path d="M28 458H692" class="rule"/>
+  <g class="meta">
+    <text x="86" y="481">Per activity</text>
+    <text x="270" y="481">≤ 3 attempts, 2× backoff</text>
+    <text x="451" y="481">120 s timeout</text>
+    <text x="628" y="481">30 s timeout</text>
+  </g>
+  <path class="line" d="M28 497H692"/>
+  <text class="cap" x="28" y="526"><tspan font-weight="bold">Fig. 2.</tspan><tspan font-style="italic">  Inflow’s batch classification design.</tspan>  One model response covers both</text>
+  <text class="cap" x="28" y="551">vocabularies. Temporal applies separate timeouts to classification and storage.</text>
+</svg>

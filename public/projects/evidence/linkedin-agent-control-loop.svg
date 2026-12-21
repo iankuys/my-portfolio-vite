@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 512" width="1280" height="1024" role="img" aria-labelledby="ttl desc">
+  <title id="ttl">Control and data flow in a ReAct recruitment agent</title>
+  <desc id="desc">The AdalFlow agent calls a registered Python function and receives an observation. Browser tools issue Chrome DevTools Protocol commands and read DOM fields. Tools share full records in a Python WorkflowState instance. The workflow manager merges records for export.</desc>
+  <defs>
+    <style>
+      text{font-family:Cambria,Georgia,"Liberation Serif",serif;fill:#172634;text-anchor:middle}
+      .sect{font-size:19px;font-weight:700;text-anchor:start}
+      .name{font-size:18.5px;font-weight:700}
+      .line{font-size:15.5px}
+      .blue{fill:#174e80}.red{fill:#943d26}
+      .sub{font-family:Arial,sans-serif;font-size:13px;fill:#465665}
+      .kind{font-size:15px}
+      .caption{font-size:16.8px;text-anchor:start}
+      .arrow{stroke:#1f5684;stroke-width:1.65;fill:none;marker-end:url(#head)}
+      .return{stroke:#a34830;stroke-width:1.65;fill:none;stroke-dasharray:5 3.8;marker-end:url(#back)}
+      .neutral{stroke:#304a47;stroke-width:1.5;fill:none;marker-end:url(#data)}
+      .edge{stroke:#455669;stroke-width:1.15;stroke-linejoin:round;fill:none}
+      .record{stroke:#345e55;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .rule{fill:none;stroke:#98a7ab;stroke-width:.85}
+    </style>
+    <marker id="head" viewBox="0 0 10 10" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 1L9 5 0 9 2 5Z" fill="#1f5684"/></marker>
+    <marker id="back" viewBox="0 0 10 10" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 1L9 5 0 9" fill="none" stroke="#a34830" stroke-width="1.5"/></marker>
+    <marker id="data" viewBox="0 0 10 10" orient="auto" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5"><path d="M0 1L9 5 0 9 2 5Z" fill="#304a47"/></marker>
+    <g id="plate" stroke="#3c6482" stroke-width="1.15" stroke-linejoin="round">
+      <path d="M-52 0V6L0 29L52 6V0L0 22Z" fill="#b4cde1"/>
+      <path d="M0 22V29L52 6V0Z" fill="#8bacc7"/>
+      <path d="M-52 0L0 -23L52 0 0 23Z" fill="#deecf6"/>
+    </g>
+    <g id="codepage" stroke="#765a3f" stroke-linejoin="round" stroke-width="1.2">
+      <path d="M-37 -29H25L37 -17V29H-37Z" fill="#f8ead3"/>
+      <path d="M25 -29V-17H37Z" fill="#e5ba80"/>
+    </g>
+    <g id="card" stroke="#55766c" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M-16 -24H14L23 -15V16H-16Z" fill="#bed5ca"/>
+      <path d="M-20 -20H10L19 -11V20H-20Z" fill="#e0eee6"/>
+      <path d="M-24 -16H6L15 -7V24H-24Z" fill="#fff"/>
+      <path d="M6 -16V-7H15Z" fill="#deede6"/>
+    </g>
+  </defs>
+  <rect width="640" height="512" fill="white"/>
+  <text class="sect" x="25" y="38">(a)  Action–observation loop</text>
+  <path class="rule" d="M284 32H615"/>
+  <!-- Abstract controller, tool registry and browser -->
+  <g transform="translate(85 98)">
+    <use xlink:href="#plate" y="24"/><use xlink:href="#plate" y="10"/><use xlink:href="#plate" y="-4"/>
+    <g stroke="#2a5479" stroke-width="1.05" fill="#fff">
+      <path d="M-26 -4L-6 -15 8 -5 -26 -4 -6 6 25 -5 -6 -15 M-6 6L-6 -15M-6 6L8 -5 25 -5" fill="none"/>
+      <circle cx="-26" cy="-4" r="3.1"/><circle cx="-6" cy="-15" r="3.1"/><circle cx="-6" cy="6" r="3.1"/><circle cx="25" cy="-5" r="3.1"/><circle cx="8" cy="-5" r="3.5" fill="#315e86"/>
+    </g>
+  </g>
+  <g transform="translate(320 110)">
+    <use xlink:href="#codepage" x="9" y="-11"/><use xlink:href="#codepage" x="1" y="-3"/>
+    <g transform="translate(-7 5)">
+      <path d="M-37 -29H25L37 -17V29H-37Z" fill="#fff8eb" stroke="#765a3f" stroke-width="1.2"/>
+      <path d="M25 -29V-17H37Z" fill="#e5ba80" stroke="#765a3f" stroke-width="1.2"/>
+      <text x="-2" y="6" style="font:italic 27px Cambria,Georgia,serif;fill:#704822">ƒ(x)</text>
+      <path d="M-23 16H-12 M-8 16H7 M11 16H22" stroke="#ae7741" stroke-width="2.5"/>
+    </g>
+  </g>
+  <g transform="translate(555 109)" class="edge">
+    <rect x="-51" y="-37" width="102" height="74" rx="4" fill="#f9fbfd"/>
+    <path d="M-51 -24V-33Q-51 -37 -47 -37H47Q51 -37 51 -33V-24Z" fill="#dae1ea"/>
+    <g fill="#66798e" stroke="none"><circle cx="-43" cy="-30.5" r="2"/><circle cx="-36" cy="-30.5" r="2"/><circle cx="-29" cy="-30.5" r="2"/></g>
+    <path d="M-18 -30.5H41" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-29" cy="-4" r="10" fill="#d8e6f1" stroke="none"/>
+    <circle cx="-29" cy="-7" r="3.6" stroke="none" fill="#607e97"/><path d="M-36 2Q-29 -6 -22 2Q-29 10 -36 2" stroke="none" fill="#607e97"/>
+    <path d="M-11 -8H31" stroke="#47647d" stroke-width="3.6"/>
+    <path d="M-11 0H17M-40 15H39M-40 22H19" stroke="#9dabb8" stroke-width="2.7"/>
+  </g>
+  <path class="arrow" d="M149 96H265"/><path class="return" d="M265 120H149"/>
+  <path class="arrow" d="M376 96H493"/><path class="return" d="M493 120H376"/>
+  <text class="line blue" x="207" y="84">Tool call <tspan font-style="italic">a</tspan><tspan font-size="12" dy="4" font-style="italic">t</tspan></text>
+  <text class="line red" x="207" y="141">Observation <tspan font-style="italic">o</tspan><tspan font-size="12" dy="4" font-style="italic">t</tspan></text>
+  <text class="line blue" x="435" y="84">CDP command</text>
+  <text class="line red" x="435" y="141">DOM fields</text>
+  <g class="name"><text x="85" y="174">ReAct agent</text><text x="320" y="174">Python tools</text><text x="555" y="174">Chrome</text></g>
+  <g class="sub"><text x="85" y="193">AdalFlow Runner</text><text x="320" y="193">10 registered functions</text><text x="555" y="193">WebSocket</text></g>
+  <text class="sect" x="25" y="248">(b)  Shared records</text>
+  <path class="rule" d="M205 242H251M386 242H615"/>
+  <g class="line"><text x="280" y="248">Write</text><text x="352" y="248">Read</text></g>
+  <path class="neutral" d="M312 207V278M328 278V207"/>
+  <rect x="25" y="286" width="421" height="99" rx="5" stroke="#78968b" stroke-width="1" fill="#f0f6f3"/>
+  <g transform="translate(72 323)" class="record">
+    <use xlink:href="#card"/>
+    <path d="M-5 2V7M-15 12V7H5V12"/><g fill="#d5e7dd"><circle cx="-5" cy="-1" r="3.3"/><circle cx="-15" cy="15" r="3"/><circle cx="5" cy="15" r="3"/></g>
+  </g>
+  <g transform="translate(154 323)" class="record">
+    <use xlink:href="#card"/><circle cx="-8" cy="4" r="8"/><path d="M-2 10L6 18" stroke-width="2.6"/><path d="M-12 2H-4M-12 6H-7"/>
+  </g>
+  <g transform="translate(236 323)" class="record">
+    <use xlink:href="#card"/><circle cx="-5" cy="1" r="5" fill="#d5e7dd"/><path d="M-15 16Q-15 8 -5 8Q5 8 5 16Z" fill="#d5e7dd"/>
+  </g>
+  <g transform="translate(318 323)" class="record">
+    <use xlink:href="#card"/><path d="M-16 -1L-14 1 -10 -4 M-16 7L-14 9 -10 4 M-16 15L-14 17 -10 12 M-6 -1H5M-6 7H5M-6 15H2"/>
+  </g>
+  <g transform="translate(400 323)" class="record">
+    <use xlink:href="#card"/><rect x="-17" y="-2" width="25" height="17" rx="1.3" fill="#e3efe8"/><path d="M-17 -2L-4.5 7 8 -2"/>
+  </g>
+  <g class="kind"><text x="72" y="370">Strategy</text><text x="154" y="370">Matches</text><text x="236" y="370">Profiles</text><text x="318" y="370">Scores</text><text x="400" y="370">Drafts</text></g>
+  <path class="neutral" d="M455 338H515"/><text class="line" x="485" y="327">Merge</text>
+  <g transform="translate(561 335)" class="edge">
+    <path d="M-31 -39H13L31 -21V39H-31Z" fill="#fcfcfa"/><path d="M13 -39V-21H31" fill="#e1e7ea"/>
+    <path d="M-20 -24H3M-20 -17H-4M-20 23H18M-20 30H9" stroke="#8998a2" stroke-width="2"/>
+    <text x="0" y="12" style="font:24px Consolas,monospace;stroke:none;fill:#365670">{ }</text>
+  </g>
+  <text x="236" y="409" class="name">WorkflowState <tspan style="font:italic 16px Cambria,Georgia,serif">(in memory)</tspan></text>
+  <text x="558" y="409" class="name">JSON export</text>
+  <path d="M25 434H615" stroke="#405460" stroke-width="1"/>
+  <text class="caption" x="25" y="461"><tspan font-weight="700">Fig. 1.</tspan><tspan font-style="italic">  ReAct recruitment agent.</tspan>  The controller receives brief observations.</text>
+  <text class="caption" x="25" y="483">Tools share full candidate records in memory for evaluation and export.</text>
+</svg>
