@@ -46,9 +46,10 @@ for (const [path, title, summary] of [
     assert.ok(!/archiboost|mkr-app/i.test(html));
   });
 }
-test("all videos, recordings and CV exist in production assets", async () => {
+test("all figures, recordings, study downloads and CV exist in production assets", async () => {
   const paths = new Set([
     "/ianku/resume.pdf",
+    ...projects.flatMap((p) => (p.downloads ?? []).map((d) => d.url)),
     ...projects.flatMap((p) =>
       p.figures.flatMap((f) => [f.src, f.video, f.animation].filter(Boolean)),
     ),

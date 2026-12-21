@@ -129,6 +129,11 @@ export default function Project({ project }) {
                 )}
               </li>
             ))}
+            {project.downloads?.map(({ url, label }) => (
+              <li key={url}>
+                <a href={url} download>{label}</a>
+              </li>
+            ))}
           </ul>
           <p className="source-note">{project.yearNote}</p>
         </div>

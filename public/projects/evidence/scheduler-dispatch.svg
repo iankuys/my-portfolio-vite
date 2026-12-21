@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1152" viewBox="0 0 720 576" role="img" aria-labelledby="title desc">
+  <title id="title">One cooperative handoff under EDF</title>
+  <desc id="desc">At the first one-second release the dispatcher has three jobs ready. T0 has the earliest deadline. T2 pauses with 700 ms remaining and resumes after two T0 quanta.</desc>
+  <defs>
+    <style>
+      text { font-family:"Times New Roman","Liberation Serif",serif; fill:#192e40; font-size:18px; text-anchor:middle }
+      .head { font-weight:bold; font-size:22px; text-anchor:start }
+      .bold { font-weight:bold }
+      .note { font-style:italic; fill:#405b6b; font-size:17px }
+      .left { text-anchor:start }
+      .rule { stroke:#8298a6; stroke-width:1; fill:none }
+      .wire { stroke:#7d95a5; stroke-width:1.1; stroke-dasharray:4 4; fill:none }
+      .arrow { stroke:#355671; stroke-width:1.6; fill:none; marker-end:url(#tip) }
+      .tag { font-weight:bold; font-size:20px; fill:white }
+    </style>
+    <marker id="tip" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 1L9 5 0 9Z" fill="#355671"/></marker>
+  </defs>
+  <rect width="720" height="576" fill="white"/>
+  <text class="head" x="28" y="36">(a) Ready queue at the first preemption</text>
+  <path class="rule" d="M405 29H692"/>
+  <g transform="translate(28 58)">
+    <rect width="210" height="74" fill="#fff" stroke="#bd7b2e" stroke-width="1"/>
+    <rect width="49" height="74" fill="#995e19"/>
+    <text class="tag" x="24.5" y="44">T2</text>
+    <text x="129" y="28">Due at 4 s</text>
+    <text x="129" y="55">700 ms left</text>
+    <text x="105" y="99" class="note">Interrupted</text>
+  </g>
+  <g transform="translate(255 58)">
+    <rect width="210" height="74" fill="#fff" stroke="#77669c" stroke-width="1"/>
+    <rect width="49" height="74" fill="#77669c"/>
+    <text class="tag" x="24.5" y="44">T3</text>
+    <text x="129" y="28">Due at 6 s</text>
+    <text x="129" y="55">1,000 ms left</text>
+    <text x="105" y="99" class="note">Waiting</text>
+  </g>
+  <g transform="translate(482 58)">
+    <rect width="210" height="74" fill="#fff" stroke="#285f8b" stroke-width="2"/>
+    <rect width="49" height="74" fill="#285f8b"/>
+    <text class="tag" x="24.5" y="44">T0</text>
+    <text x="129" y="28">Due at 2 s</text>
+    <text x="129" y="55">200 ms left</text>
+    <text x="105" y="99" class="note">Selected by EDF</text>
+  </g>
+  <text class="head" x="28" y="201">(b) Worker handoff</text>
+  <path class="rule" d="M222 194H692"/>
+  <text class="bold" x="133" y="244">Worker T2</text>
+  <text class="bold" x="360" y="244">Dispatcher</text>
+  <text class="bold" x="587" y="244">Worker T0</text>
+  <path class="wire" d="M133 254V474M587 254V474M360 254V474"/>
+  <rect x="124" y="258" width="18" height="44" fill="#bd7b2e"/>
+  <rect x="124" y="425" width="18" height="49" fill="#bd7b2e"/>
+  <rect x="578" y="335" width="18" height="57" fill="#285f8b"/>
+  <rect x="351" y="302" width="18" height="33" fill="#a3b6c1"/>
+  <rect x="351" y="392" width="18" height="33" fill="#a3b6c1"/>
+  <path class="arrow" d="M142 302H350"/>
+  <path class="arrow" d="M369 335H577"/>
+  <path class="arrow" d="M578 392H370"/>
+  <path class="arrow" d="M351 425H143"/>
+  <text x="247" y="291">Quantum complete</text>
+  <text x="474" y="323">Dispatch T0</text>
+  <text x="474" y="380">Job complete</text>
+  <text x="247" y="413">Resume T2</text>
+  <text class="note" x="74" y="307">1.002 s</text>
+  <text class="note" x="646" y="340">1.002 s</text>
+  <text class="note" x="646" y="397">1.202 s</text>
+  <text class="note" x="74" y="430">1.202 s</text>
+  <text class="note" x="360" y="471">Time increases downward</text>
+  <path class="rule" d="M28 493H692"/>
+  <text class="left" x="28" y="521"><tspan font-weight="bold">Fig. 3.</tspan><tspan font-style="italic">  Cooperative preemption.</tspan>  T0 runs for two 100 ms quanta. The dispatcher</text>
+  <text class="left" x="28" y="548">then resumes T2 with 700 ms left. Times are rounded to the nearest millisecond.</text>
+</svg>

@@ -141,6 +141,22 @@ test("Converge previews the real inbox and opens the schema and draft policy in 
   );
 });
 
+test("Thread Scheduling links the observed traces, trial results and dispatcher", () => {
+  const files = ["traces", "deadlines", "dispatch"].map(
+    (name) => "/projects/evidence/scheduler-" + name + ".svg",
+  );
+  const work = render("/work?field=Concurrency");
+  assert.ok(work.includes('src="' + files[0] + '"'));
+  const html = render("/work/thread-scheduling");
+  const figures = [...html.matchAll(/<figure class="project-(?:cover|inline)">[^]*?<img[^>]*src="([^"]+)"/g)];
+  assert.deepEqual(figures.map((m) => m[1]), files);
+  assert.match(html, /FIFO missed 6 of 69/);
+  assert.match(html, /FIFO missed 9 of 69 deadlines, RM missed 3 and EDF missed none/);
+  assert.match(html, /href="\/projects\/evidence\/scheduler-study.zip" download/);
+  assert.ok(!html.includes("/projects/diagrams/thread-scheduling.svg"));
+  assert.ok(!render("/work/converge").includes("scheduler-study.zip"));
+});
+
 test("secondary recordings remain reachable alongside their still-image figures", () => {
   const project = projects.find((p) => p.slug === "manual-segmentation");
   const html = render("/work/manual-segmentation");

@@ -416,66 +416,76 @@ export const projects = [
     "SY-01",
     2023,
     "Thread Scheduling",
-    "A C++ user-space scheduling study of periodic POSIX threads, FIFO/EDF/RM policy logic, and cooperative preemption, with timestamped execution traces.",
+    "A C++ simulator comparing FIFO, earliest deadline first and rate monotonic scheduling across 414 periodic jobs on four POSIX threads.",
     ["Concurrency", "Software"],
     ["Experiment"],
-    "Systems study · POSIX threads",
+    "Real-time scheduling · controlled experiment",
     [
       {
-        "title": "Periodic work and scheduling decisions",
-        "body": [
-          "Thread Scheduling explores how a scheduling decision becomes an actual change in which worker can run. Four POSIX threads represent periodic tasks, each with an identifier, simulated execution time, period, and absolute deadline in a task-control block. Their execution-time/period pairs are 200/1,000, 500/2,000, 1,000/4,000, and 1,000/6,000 milliseconds.",
-          "A command-line argument selects the policy, while a shared ready queue holds task identifiers. The scheduler controls permission to perform simulated work inside the application; the host operating system still schedules the underlying pthreads. Keeping those two levels visible makes this a concrete concurrency exercise."
+        title: "Why did T0 miss its deadline?",
+        body: [
+          "One second into the first trial, T0 released a job that needed 200 ms of work by the two-second mark. Under first in, first out (FIFO), it had to wait for T2 to finish and for T3 to run. T0 finished at 2.905 s, already 905 ms late. Its next job missed too.",
+          "Earliest deadline first (EDF) and rate monotonic (RM) both interrupted T2 at the next 100 ms boundary. They chose T0 for different reasons. EDF saw the earliest absolute deadline, while RM saw the shortest period. Both finished the job at 1.202 s."
         ]
       },
       {
-        "title": "Worker lifecycle and synchronization",
-        "body": [
-          "On startup, each worker acquires a mutex, enters the ready queue, signals an initialization condition, and waits on its own resume condition. The main thread waits for each initialization signal before starting the scheduling loop. A shared running-thread identifier represents whether the simulated processor is idle.",
-          "After a worker finishes an iteration, it releases that processor slot and signals a completion condition protected by a separate mutex. It advances its deadline and sleeps until the next period boundary before rejoining the queue. Completion more than 50 milliseconds beyond its deadline terminates that worker and records a miss. The main loop performs up to 240 scheduling decisions, using a timed condition wait that can wake early when work completes."
+        title: "When do the priority rules disagree?",
+        figureIndex: 1,
+        body: [
+          "In the original workload, each job was due when its thread next released work. Across three trials, FIFO missed 6 of 69 deadlines. EDF and RM made the same dispatch choices and met all 69 deadlines each.",
+          "I then gave T3 two seconds to finish each job while keeping its six-second period. That changed its urgency under EDF and left its RM priority unchanged. In the first trial, EDF ran T3 immediately after T1 and finished it at 1.70 s. FIFO finished it at 2.71 s and RM at 3.81 s.",
+          "With the shorter deadline, FIFO missed 9 of 69 deadlines, RM missed 3 and EDF missed none. RM missed the first T3 job in every trial but met the second one each time."
         ]
       },
       {
-        "title": "Policy selection and cooperative preemption",
-        "body": [
-          "FIFO checks that the queue is nonempty and the simulated processor is idle, then resumes the worker at the front and removes its queue entry. The EDF helper scans ready tasks for the smallest absolute deadline. The RM helper attempts period-based selection, representing the fixed-priority alternative to EDF’s changing deadlines.",
-          "The worker harness also supports cooperative preemption. Work consists of 100-millisecond sleep chunks; between chunks, a worker can observe a preemption request, clear the running slot, requeue itself, and acknowledge the handoff through another condition variable. Resuming continues the interrupted iteration with its remaining chunks. This mechanism exposes the relationship between policy choice, shared state, and signaling."
+        title: "How the dispatcher hands off work",
+        figureIndex: 2,
+        body: [
+          "The original EDF and RM implementations both indexed an empty ready queue. I reproduced the crashes and revised the simulator so a single dispatcher owns the queue. It checks for work before selecting a job, compares deadlines or periods directly and keeps the current job on a priority tie.",
+          "A mutex protects the worker selection. The dispatcher signals one worker’s condition variable and waits for that worker to finish a 100 ms quantum. At the next decision, the dispatcher can switch jobs without losing the remaining work. In the first EDF handoff, T2 paused with 700 ms left while T0 ran for two quanta."
         ]
       },
       {
-        "title": "Recorded behavior and implementation limits",
-        "body": [
-          "An archived local reproduction compiled the unchanged source with its Makefile. FIFO finished with one recorded deadline miss: thread 0 completed iteration 2 at 2,903 milliseconds against a 2,000-millisecond deadline. The accompanying timeline uses the observed start and completion timestamps from the first six seconds.",
-          "EDF logged one preemption before aborting, and RM also aborted on a vector-bounds assertion. Both priority helpers read the ready queue before checking whether it is empty; the RM comparison also mixes period and deadline values. These incomplete runs do not establish a successful comparison of the three algorithms. The source and trace document an inspectable systems exercise, including its remaining defects; sleep-based work and host timing limit any performance interpretation."
+        title: "Workload and measurement",
+        body: [
+          "T0 through T3 need 200, 500, 1,000 and 1,000 ms of service every 1, 2, 4 and 6 seconds, respectively. Their release pattern repeats every 12 seconds. Each run covers one cycle, with 23 jobs and 10.4 seconds of simulated work on one processor.",
+          "The comparison keeps releasing jobs after a miss. The original simulator retired that worker, which would have changed the workload for the rest of the run. I rotated the policy order across three trials per condition and checked all 1,872 dispatch decisions against the jobs ready at each timestamp.",
+          "A miss means completion more than 50 ms past the deadline, following the original tolerance. Counting any lateness gave the same totals. The workers simulate service with timed sleeps, so host wake-up delays affect the recorded times. The results describe these two workloads on this simulator."
         ]
       }
     ],
-    [
-      "Periodic tasks",
-      "FIFO / EDF / RM",
-      "Mutexes & conditions",
-      "Execution trace",
-    ],
+    ["Periodic releases", "Ready queue", "Policy selection", "Worker handoff"],
     {
-      tech: [
-      "C++",
-      "POSIX threads",
-      "Mutexes",
-      "Condition variables",
-      "Make"
-    ],
+      tech: ["C++17", "POSIX threads", "Condition variables", "Python", "Matplotlib"],
+      sources: [
+        {
+          label: "Original scheduler on GitHub",
+          url: "https://github.com/iankuys/Thread-Scheduling/tree/3cf8d974901b25e56a2bb20857bc4274d49bed03",
+          public: true,
+        },
+      ],
+      downloads: [
+        {
+          label: "Revised simulator, measured traces and analysis scripts (ZIP)",
+          url: "/projects/evidence/scheduler-study.zip",
+        },
+      ],
+      yearNote: "The 2023 project supplied the workload. The figures report new runs of the revised simulator.",
       figures: [
         {
-          src: "/projects/evidence/scheduler-fifo-trace.svg",
-          alt: "Observed first-six-second FIFO execution timeline for four worker threads.",
-          caption:
-            "Observed FIFO trace from one local run of the unchanged simulator. Thread 0 completed iteration 2 at 2,903 ms against a 2,000 ms deadline. Bars use actual log timestamps.",
+          src: "/projects/evidence/scheduler-traces.svg",
+          alt: "Four seconds of execution by thread. T0 finishes its second job 905 ms late under FIFO. EDF and RM interrupt T2 and finish T0 before its deadline.",
+          caption: "At one second, T0 becomes ready. FIFO keeps T2 running. EDF and RM switch to T0.",
         },
         {
-          src: "/projects/diagrams/thread-scheduling.svg",
-          alt: "Periodic tasks connected to policy selection, synchronization and execution logs.",
-          caption:
-            "Implementation schematic. The policies are present in source; this diagram does not assert successful execution of all three.",
+          src: "/projects/evidence/scheduler-deadlines.svg",
+          alt: "With T3 due after two seconds, its first job finishes at 2.71 s under FIFO, 1.70 s under EDF and 3.81 s under RM. Across 69 jobs each, the policies miss 9, 0 and 3 deadlines respectively.",
+          caption: "The purple bars show when T3 ran. Under RM, two interruptions delayed its first completion until 3.81 s.",
+        },
+        {
+          src: "/projects/evidence/scheduler-dispatch.svg",
+          alt: "At 1.002 s EDF selects T0 from three ready jobs. T0 finishes at 1.202 s and T2 resumes with 700 ms of work remaining.",
+          caption: "The first EDF handoff in the original workload. The arrows show the worker signals at the switch and return.",
         },
       ],
     },
